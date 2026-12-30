@@ -1,4 +1,4 @@
-# Música del tráiler: 1 compás de entrada para el logo del estudio, 8 de cumbia rebajada (85.6 bpm) que revientan en 16 de salsa (192 bpm).
+# Música del tráiler: 1 compás de entrada para el logo del estudio, 8 de cumbia rebajada (85.6 bpm) que revientan en 20 de salsa (192 bpm).
 # Uso: python3 trailer/musica.py carpeta_salida
 import sys, os, shutil
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'musica'))
@@ -10,8 +10,8 @@ MAMBO=['A4 C5 E5 - A5 - E5 -','D5 F5 A5 - D5 - F5 -','E5 G#5 B5 - D5 - B4 -','A4
 def salsa(p,t0):
     AR=['Am','Dm','E7','Am']; e=lambda b,k:t0+(b*4+k*.5)*K
     n=lambda c,b,k,d,x,v:p.n(c,e(b,k),d*.5*K,x,v,.003)
-    for b in range(16):
-        bajo,vo=AC[AR[b%4]]; sig=AC[AR[(b+1)%4]][0]; corte=b==15
+    for b in range(20):
+        bajo,vo=AC[AR[b%4]]; sig=AC[AR[(b+1)%4]][0]; corte=b==19
         f=lambda x:x-12 if x>47 else x
         if corte: # todos juntos sobre la clave
             for k in (0,3,6):
@@ -21,7 +21,7 @@ def salsa(p,t0):
             for k in range(7,8): n(9,b,k,1,65,110)
             continue
         if b==0: n(11,b,0,3,f(bajo),116); n(9,b,0,6,49,112)
-        if b==8: n(9,b,0,6,57,108)
+        if b in(8,16): n(9,b,0,6,57,108)
         n(11,b,3,2.6,f(bajo)+7 if f(bajo)<43 else f(bajo)-5,108); n(11,b,6,4.5,f(sig),114)
         # montuno de piano en octavas
         for k,i in (((0,0),(2,2),(3,1),(5,0),(6,2),(7,1)) if b%2==0 else ((1,0),(3,2),(4,1),(5,0),(7,2))):
@@ -42,8 +42,8 @@ def salsa(p,t0):
             for k in (3,6):
                 for x in vo: n(8,b,k,1,x,100)
     for c,o,v in((7,0,120),(8,0,115),(6,0,115),(6,12,112),(1,12,90)):
-        for x in AC['Am'][1]: n(c,16,0,9,x+o,v)
-    n(11,16,0,9,33,120); n(9,16,0,9,49,120); n(9,16,0,2,36,120)
+        for x in AC['Am'][1]: n(c,20,0,9,x+o,v)
+    n(11,20,0,9,33,120); n(9,20,0,9,49,120); n(9,20,0,2,36,120)
 # Cumbia rebajada (85.6 bpm): acordeón solo en la entrada y luego cae la banda.
 # Bombo en cada tiempo, bajo que rebota en corcheas, güira marcada y dos acordes que se turnan. Melodía original.
 INS.update({0:(33,124,64,12),1:(21,114,58,38),4:(25,72,36,30),7:(56,84,74,55),8:(57,104,54,50)})
@@ -83,7 +83,7 @@ if __name__=='__main__':
     p=Pista(11); entrada(p); t=sonidera(p,4)
     for k in range(8): p.n(9,t-1+k*.125,.1,65 if k<4 else 66,70+k*7)
     salsa(p,t)
-    r=hornea('trailer',p,INS,B,t+64*K+1.2,False,-14); sal=sys.argv[1]+'/trailer.mp3'
+    r=hornea('trailer',p,INS,B,t+80*K+1.2,False,-14); sal=sys.argv[1]+'/trailer.mp3'
     # calienta la mezcla: menos agudos y más bajo, y repone el volumen
     c=t*60/B # la salsa se suaviza más que la cumbia, donde la güira debe oírse
     eq=f"equalizer=f=3200:t=q:w=.8:g=-5:enable='gte(t,{c})',highshelf=f=6000:g=-5:enable='gte(t,{c})',equalizer=f=2800:t=q:w=.8:g=-3:enable='lt(t,{c})',highshelf=f=6000:g=3:enable='lt(t,{c})',equalizer=f=90:t=q:w=1:g=2.5,equalizer=f=85:t=q:w=.9:g=3.5:enable='lt(t,{c})',equalizer=f=280:t=q:w=1:g=-2.5:enable='lt(t,{c})'"

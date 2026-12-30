@@ -16,7 +16,7 @@
 </style><div id="v"><div id="rayos"></div><img id="port"><div id="som"></div><div id="tel"><img id="toma"></div><div id="per"></div><div id="papel"></div><div id="conf"></div><div id="tit"></div><div id="cta">¡Pásele a jugar!</div><div id="firma">Un juego de<img class="ab" src="ab-studio.webp"></div><div id="flash"></div><div id="est"><img class="ab" src="ab-studio.webp"><img class="ab" src="ab-studio.webp"><img class="ab" src="ab-studio.webp"><div id="pres">presenta</div><div id="neg"></div></div></div>
 <script src="../js/datos.js"></script><script src="../js/dibujos.js"></script>
 <script>
-const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), C=60/85.6*4, S0=8*C, D=1.25, FIN=S0+16*D;
+const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), C=60/85.6*4, S0=8*C, D=1.25, FIN=S0+20*D;
 $('port').src=Q.get('portada');
 // Guion: [inicio, fin, tipo, datos]
 const G=[
@@ -30,14 +30,14 @@ const G=[
  [7*C,8*C,'juego',{f:'gordita',d:0,x:'Siempre cabe<br><b>una gordita</b>',col:3}],
  [S0,S0+2*D,'juego',{f:'pico',d:0,x:'¡Ya cayó la<br><b>hora pico!</b>',col:0}],
  [S0+2*D,S0+4*D,'juego',{f:'pico2',d:0,x:'¡Córrele, que<br><b>se enfrían!</b>',col:2}],
- [S0+4*D,S0+5*D,'uno',{p:5,x:'¿Aceptan<br>tarjeta?',col:1,m:1}],
- [S0+5*D,S0+6*D,'uno',{p:7,x:'Que no<br>pique, mijo',col:0,m:2}],
- [S0+6*D,S0+7*D,'uno',{p:4,x:'¡Con harta<br>salsa!',col:3,m:2}],
- [S0+7*D,S0+9*D,'todos',{x:'Pura clientela<br><b>de barrio</b>',col:2}],
- [S0+9*D,S0+11*D,'juego',{f:'quema',d:0,x:'¡Aguas, que<br><b>se quema!</b>',col:0,tiembla:1}],
- [S0+11*D,S0+13*D,'juego',{f:'tienda',d:0,x:'Échale ganas<br><b>a tu puesto</b>',col:1}],
- [S0+13*D,S0+15*D,'juego',{f:'gana',d:0,x:'<b>¡Te la<br>rifaste!</b>',col:3,conf:1}],
- [S0+15*D,S0+15*D+.469,'golpe',{x:'¡SALE',col:0}],[S0+15*D+.469,S0+15*D+.9375,'golpe',{x:'CON',col:2}],[S0+15*D+.9375,FIN,'golpe',{x:'TODO!',col:1}],
+ [S0+4*D,S0+6*D,'uno',{p:5,x:'¿Aceptan<br>tarjeta?',col:1,m:1}],
+ [S0+6*D,S0+8*D,'uno',{p:7,x:'Que no<br>pique, mijo',col:0,m:2}],
+ [S0+8*D,S0+10*D,'uno',{p:4,x:'¡Con harta<br>salsa!',col:3,m:2}],
+ [S0+10*D,S0+13*D,'todos',{x:'Pura clientela<br><b>de barrio</b>',col:2}],
+ [S0+13*D,S0+15*D,'juego',{f:'quema',d:0,x:'¡Aguas, que<br><b>se quema!</b>',col:0,tiembla:1}],
+ [S0+15*D,S0+17*D,'juego',{f:'tienda',d:0,x:'Échale ganas<br><b>a tu puesto</b>',col:1}],
+ [S0+17*D,S0+19*D,'juego',{f:'gana',d:0,x:'<b>¡Te la<br>rifaste!</b>',col:3,conf:1}],
+ [S0+19*D,S0+19*D+.469,'golpe',{x:'¡SALE',col:0}],[S0+19*D+.469,S0+19*D+.9375,'golpe',{x:'CON',col:2}],[S0+19*D+.9375,FIN,'golpe',{x:'TODO!',col:1}],
  [FIN,99,'fin',{conf:1}]];
 const COL=[['#d8232f','#b51520'],['#17a398','#0f8479'],['#2f6fe0','#2257bd'],['#e6408f','#c22872']];
 const rayos=COL.map(([a,b])=>svg(`<rect width="1000" height="1000" fill="${a}"/>`+Array.from({length:16},(_,i)=>{const w=Math.PI/16,q=i*2*w,p=z=>`${500+Math.cos(z)*900} ${500+Math.sin(z)*900}`;return `<path d="M500 500L${p(q)}L${p(q+w)}z" fill="${b}"/>`}).join(''),'0 0 1000 1000'));
@@ -74,6 +74,12 @@ async function render(t){
   if(te&&tipo==='uno'){te.style.cssText=`left:60px;right:60px;top:${112-pulso*8}px;transform:scale(${sale(u/.16)}) rotate(${i%2?-3:3}deg)`;const s=$('per').firstChild;s.style.cssText=`width:640px;height:779px;left:-50px;bottom:-96px;transform-origin:50% 100%;transform:translateY(${(1-sale(u/.2))*700}px) scale(1,${1+pulso*.035}) rotate(${Math.sin(t*Math.PI/D*2)*2.5}deg)`;}
   else if(te){const g=tipo==='golpe',y=tipo==='port'?690:g?380:76;te.style.top=y+'px';te.style.fontSize=(g?168:tipo==='port'?72:66)+'px';te.style.transform=`scale(${rebote(u/.34)*(1+pulso*.03)}) rotate(${(i%2?1:-1)*(g?6:2.5)}deg)`;te.style.opacity=cl(u/.05);}
   if(tipo==='todos')[...$('per').children].forEach((s,k)=>{const fi=k<3?0:k<6?1:2,c=fi===0?k:fi===1?k-3:k-6,n=fi<2?3:4,w=fi===2?210:225,paso=fi===2?122:158,en=sale((u-k*.07)/.25),x=(540-(n-1)*paso-w)/2+c*paso;s.style.cssText=`width:${w}px;height:${w*146/120}px;left:${x}px;bottom:${[330,150,-40][fi]}px;transform:translateY(${(1-en)*900-Math.abs(Math.sin((t-S0)*Math.PI/(D/2)+k%2*Math.PI/2))*20}px)`;});
+  if(tipo==='uno'||tipo==='todos'){ // la boca sigue el volumen de la voz
+    const q=Math.round((t+C)*30),B=window.BOCA||[],am=B[q]||0,habla=B.slice(Math.max(0,q-4),q+3).some(x=>x>.08);
+    for(const sv of $('per').children){const fe=sv.querySelector('.feliz'),se=sv.querySelector('.serio');sv.__s??=se.style.display!=='none';
+      const F=[...fe.children],n=F.length; // contado desde el final: el luchador no trae cejas
+      F.slice(n-4,n-1).forEach(e=>e.setAttribute('transform',habla?`translate(0 79) scale(1 ${.3+am*.95}) translate(0 -79)`:''));
+      if(sv.__s){fe.style.display=habla?'':'none';[...F.slice(0,n-4),F[n-1]].forEach(e=>e.style.display='none');se.children[se.children.length-2].style.display=habla?'none':'';}}}
   if(d.conf)[...$('conf').children].forEach((c,k)=>{const r=q=>((Math.sin(k*91.7+q*47.3)*43758.5)%1+1)%1,w=u-.15,s=c.style;s.left=270+(r(1)-.5)*900*sale(w/.8)+'px';s.top=420-(300+r(2)*380)*sale(w/.5)+w*w*(150+r(3)*170)+'px';s.opacity=w>0?1:0;s.transform=`rotate(${w*400*(r(4)-.5)*3}deg) scaleY(${Math.cos(w*9+k)})`;});
   $('cta').style.transform=`translateY(${(1-sale((u-.35)/.3))*340}px) scale(${1+Math.sin(u*8)*.018})`;
   $('firma').style.transform=`translateY(${(1-sale((u-.6)/.3))*220}px)`;

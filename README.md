@@ -47,6 +47,7 @@ Video vertical de 1080×1920 con jugadas reales, cumbia y salsa originales. Fras
 ```
 mkdir tomas
 python3 trailer/musica.py tomas
+python3 trailer/voces.py tomas
 node trailer/grabar.js tomas
 node trailer/armar.js tomas img/portada.webp trailer.mp4
 ```

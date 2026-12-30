@@ -1,7 +1,7 @@
 // ¡Sale con todo! — Música grabada (carpeta musica/) y efectos de cocina con Web Audio.
 'use strict';
 const Sonido = {
-  ctx: null, efectos: .8, musica: .7, baja: 1, quiere: null, actual: null, cintas: {},
+  ctx: null, efectos: .8, musica: .7, baja: 1, mudo: false, quiere: null, actual: null, cintas: {},
   abrir() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -64,7 +64,32 @@ const Sonido = {
     }[k] || (() => {}))();
   },
   chispas(n) { if (this.ctx) this.chis.gain.setTargetAtTime(Math.min(.05, n * .009), this.ctx.currentTime, .2); },
-  volumen() { if (!this.ctx) return; const t = this.ctx.currentTime; this.sal.gain.setTargetAtTime(this.efectos, t, .05); this.mus.gain.setTargetAtTime(this.musica * this.baja, t, .15); },
+  volumen() { if (!this.ctx) return; const t = this.ctx.currentTime; this.sal.gain.setTargetAtTime(this.mudo ? 0 : this.efectos, t, .05); this.mus.gain.setTargetAtTime(this.mudo ? 0 : this.musica * this.baja, t, .15); },
+  // Ambiente de las viñetas: un fondo continuo suave y sonidos sueltos que se repiten. Devuelve cómo apagarlo.
+  ambiente(k) {
+    if (!this.ctx) return () => {};
+    const c = this.ctx, g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), t0 = c.currentTime, fijos = [];
+    const N = (fr, d, tipo, v, t = 0, f2) => this.nota(fr, d, tipo, v, t, f2, g), B = (d, fr, v, t = 0, q = 1, tipo) => this.soplo(d, fr, v, t, q, tipo, g);
+    const [tipo, fr, vol] = { barrio: ['lowpass', 420, .16], recuerdo: ['highpass', 4200, .05], cerrado: ['lowpass', 260, .14], cuaderno: ['lowpass', 320, .07], reapertura: ['bandpass', 900, .05], cliente: ['highpass', 4000, .06] }[k];
+    const gf = c.createGain(); gf.gain.value = vol; s.buffer = this.ruido; s.loop = true; f.type = tipo; f.frequency.value = fr; s.connect(f).connect(gf).connect(g); s.start();
+    g.gain.value = 0; g.gain.setTargetAtTime(1, t0, .4); g.connect(this.sal);
+    const cada = (ms, fn, ya) => { if (ya !== undefined) fijos.push(setTimeout(fn, ya)); fijos.push(setInterval(fn, ms)); };
+    const grillo = () => [0, .07, .14].forEach(t => N(4300, .05, 'sine', .018, t)), pajaro = () => [0, .13, .3].forEach((t, i) => N(2300 + i * 350, .1, 'sine', .03, t, 3000)), chis = () => B(.5, 5200, .1, 0, .6, 'highpass');
+    const platos = () => { N(1900, .12, 'sine', .035); N(2700, .1, 'sine', .025, .09); };
+    if (k === 'barrio') { const o = c.createOscillator(), og = c.createGain(), of = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(74, t0); o.frequency.linearRampToValueAtTime(52, t0 + 6); of.type = 'lowpass'; of.frequency.value = 260; og.gain.setValueAtTime(.16, t0); og.gain.exponentialRampToValueAtTime(.001, t0 + 7); o.connect(of).connect(og).connect(g); o.start(); o.stop(t0 + 7.1); fijos.push(setTimeout(() => { for (let i = 0; i < 14; i++) B(.08, 1500 + i % 3 * 500, .16, i * .07, 3); }, 1300)); cada(4300, grillo, 2500); cada(5200, chis, 3600); }
+    if (k === 'recuerdo') { cada(3100, chis, 300); cada(2600, platos, 1100); cada(5200, () => [523, 659, 784, 659].forEach((n, i) => N(n, .5, 'triangle', .03, i * .32)), 700); }
+    if (k === 'cerrado') { for (let i = 0; i < 20; i++) B(.09, 1100 + i % 4 * 420, .2, .15 + i * .075, 3); N(90, .3, 'sine', .2, 1.7, 55); cada(4800, () => N(640, .28, 'sine', .014, 0, 520), 3200); }
+    if (k === 'cuaderno') { B(.32, 2600, .16, .2, .7); B(.2, 3600, .1, .42, .8); cada(5600, () => B(.24, 3000, .06, 0, .7), 4200); cada(1000, () => N(1500, .02, 'square', .008)); }
+    if (k === 'reapertura') { cada(3700, pajaro, 400); cada(900, () => B(.28, 2300, .07, 0, 1.2), 200); cada(4100, () => { N(170, .09, 'triangle', .16, 0, 110); N(150, .09, 'triangle', .12, .16, 100); }, 1500); }
+    if (k === 'cliente') { for (let i = 0; i < 7; i++) N(1250 + i * 60, .04, 'square', .03, .5 + i * .16); cada(2700, chis, 900); cada(3900, grillo, 1600); cada(5200, platos, 2800); }
+    return () => { fijos.forEach(x => { clearTimeout(x); clearInterval(x); }); g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .18); s.stop(c.currentTime + 1.2); };
+  },
+  // Voz grabada: baja sola el ambiente. Devuelve cómo callarla.
+  voz(b64, alTerminar) {
+    if (!this.ctx || !b64) return () => {}; let f = null, fin = false; const c = this.ctx, t = atob(b64), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+    c.decodeAudioData(b.buffer).then(a => { if (fin) return; f = c.createBufferSource(); const g = c.createGain(); g.gain.value = 1.5; f.buffer = a; f.onended = () => { if (!fin && alTerminar) alTerminar(); }; f.connect(g).connect(this.sal); f.start(); }).catch(() => {});
+    return () => { fin = true; if (f) try { f.stop(); } catch (e) { /* ya acabó */ } };
+  },
   atenua(si) { this.baja = si ? .35 : 1; this.volumen(); }, // en pausa la música baja, no se corta
   // Las pistas viven en js/musica-*.js y se cargan solo cuando hacen falta (así también sirven sin servidor)
   cinta(k) {

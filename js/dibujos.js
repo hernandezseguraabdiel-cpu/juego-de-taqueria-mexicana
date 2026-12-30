@@ -191,6 +191,6 @@ function fondoJuego(deco) {
 // Lo que cuelga del puesto va aparte, pegado al borde superior en cualquier pantalla
 function frenteJuego(deco) {
   const d = k => deco.includes(k);
-  return `${d('letrero') ? `<g><rect x="138" y="52" width="124" height="34" rx="8" fill="#22060f"/><rect x="141" y="55" width="118" height="28" rx="6" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="200" y="76" text-anchor="middle" font-family="Lilita,Impact" font-size="17" fill="#ffe16b">TACOS 24 h</text></g>` : ''}
+  return `${d('letrero') ? `<g><rect x="122" y="52" width="156" height="34" rx="8" fill="#22060f"/><rect x="125" y="55" width="150" height="28" rx="6" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="200" y="76" text-anchor="middle" font-family="Lilita,Impact" font-size="15" fill="#ffe16b">TACOS DOÑA LUCHA</text></g>` : ''}
   ${d('luces') ? FOCOS(30, 4, 400, ['#ff4d8d', '#ffe16b', '#5be0cf', '#ff9a3d'], 34) : ''}${d('papel') ? PAPEL(20) : ''}${TOLDO(0, 12)}${FOCOS(19, 5, 400, ['#ffe9a3'], 7)}`;
 }

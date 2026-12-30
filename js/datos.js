@@ -91,7 +91,7 @@ const MEJORAS = {
 const DECO = {
   papel:   { n: 'Papel picado', precio: 120, efecto: 'Propinas 10% más altas', propina: .1 },
   luces:   { n: 'Serie de luces', precio: 160, efecto: 'Clientes 8% más pacientes', pac: .08 },
-  letrero: { n: 'Letrero luminoso', precio: 260, efecto: 'Propinas 15% más altas', propina: .15 },
+  letrero: { n: 'Letrero de Doña Lucha', precio: 260, efecto: 'Propinas 15% más altas', propina: .15 },
   bocina:  { n: 'Bocina con cumbias', precio: 320, efecto: 'Clientes 10% más pacientes', pac: .1 },
   altar:   { n: 'Altarcito con flores', precio: 400, efecto: 'Puedes perder un cliente más', vida: 1 },
 };

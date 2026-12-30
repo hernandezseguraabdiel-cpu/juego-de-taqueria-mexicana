@@ -20,6 +20,12 @@ Todo se puede **tocar** o **arrastrar**.
 4. Agrega los complementos. “Con todo” son todos los que hay en la barra.
 5. Toca **Entregar**. Para corregir: Deshacer, volver a tocar un complemento para quitarlo, o Tirar.
 
+## Historia
+
+La primera vez que se abre, el juego cuenta la historia de Nico y doña Lucha en seis viñetas y pasa directo al primer pedido. Se repite desde Ajustes, “Ver la historia”. Nada suena hasta que el jugador toca “Activar sonido”.
+
+Los textos están en `GUION` (`js/historia.js`) y los dibujos en `js/vinetas.js`. Las voces son sintéticas, con acento mexicano. Para poner voces reales, reemplaza `musica/historia/*.mp3` y corre `python3 musica/voces_historia.py --juntar`.
+
 ## Poderes de taquero
 
 Se desbloquean del día 2 al 7. Eliges tres antes de cada jornada. La barra del chile sube con cada pedido correcto y más con combos. Solo hay un poder activo a la vez, cada uno tiene recarga y sirve hasta tres veces por jornada.

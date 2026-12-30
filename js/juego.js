@@ -3,11 +3,11 @@
 {
 const $ = id => document.getElementById(id), pesos = n => '$' + Math.round(n).toLocaleString('es-MX');
 const CLAVE = 'sale-con-todo.v1';
-const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, caja: 0, deco: [] }, estrellas: {}, tutorial: false, poderes: [], vistos: [], robo: true, marcas: {}, vib: true, vE: .8, vM: .7 });
+const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, caja: 0, deco: [] }, estrellas: {}, tutorial: false, poderes: [], vistos: [], robo: true, marcas: {}, vib: true, historia: false, mudo: false, vE: .8, vM: .7 });
 let P = nuevo();
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) P = { ...P, ...g, mejoras: { ...P.mejoras, ...g.mejoras } }; if (g && g.efectos === false) P.vE = 0; if (g && g.musica === false) P.vM = 0; delete P.efectos; delete P.musica; } catch (e) { /* sin almacenamiento: se juega igual */ }
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) { /* nada */ } };
-Sonido.efectos = P.vE; Sonido.musica = P.vM; Sonido.quiere = 'menu';
+Sonido.efectos = P.vE; Sonido.musica = P.vM; Sonido.mudo = P.mudo; Sonido.quiere = 'menu';
 
 let ultimo = 0, j = null, pausado = true, diaSel = P.dia, guia = null, previo = 0, sucio = true;
 const reducido = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -73,6 +73,15 @@ function hojaDia() {
     `<div class="acc fija">${boton('empezar', '¡A darle!', 1)}${boton('inicio', 'Volver')}</div>`);
 }
 let siguiente = null;
+// La historia sale sola la primera vez y después se puede repetir desde Ajustes
+function cuentaHistoria() {
+  cierra(); Sonido.pon(null);
+  Historia.abre((prende, quita) => {
+    P.historia = true; P.mudo = Sonido.mudo; if (prende) { P.tutorial = false; diaSel = 1; } guarda();
+    if (!prende) { quita(); return inicio(); }
+    telon(() => { quita(); siguiente = new Jornada(1, P.mejoras); abrePuesto(); }); // directo al primer pedido
+  });
+}
 function empezar() { telon(abrePuesto); }
 function abrePuesto() {
   if (!siguiente) return; j = siguiente; siguiente = null; j.avisa = suceso; j.poderes = diaSel < 2 ? [] : P.poderes.filter(k => PODERES[k].dia <= P.dia).slice(0, MAX_EQUIPADOS); cierra(); pantalla('juego');
@@ -93,7 +102,7 @@ function hojaPausa() {
 const volumenes = () => [['vM', 'Música'], ['vE', 'Efectos']].map(([k, t]) => `<label class="vol"><span>${t}</span><input type="range" id="${k}" min="0" max="1" step=".05" value="${P[k]}"></label>`).join('');
 $('hoja').addEventListener('input', e => { const k = e.target.id; if (k !== 'vM' && k !== 'vE') return; P[k] = +e.target.value; Sonido.musica = P.vM; Sonido.efectos = P.vE; Sonido.volumen(); guarda(); });
 $('hoja').addEventListener('change', e => { if (e.target.id === 'vE') Sonido.toca('cobro'); });
-function ajustes() { hoja(`<h2>Ajustes</h2>${volumenes()}${navigator.vibrate ? `<button class="interr" style="margin-top:8px" data-b="apagaVib" role="switch" aria-checked="${P.vib}"><span><b>Vibración</b></span><i></i></button>` : ''}<h3 class="tit">Accesibilidad</h3><button class="interr" data-b="apagaRobo" role="switch" aria-checked="${P.robo}"><span><b>Evento “Ya te la sabes, carnal”</b><small>Pide tocar un botón en el momento justo. Si lo apagas, el Mapache nunca aparece.</small></span><i></i></button><div class="acc">${boton('inicio', 'Listo', 1)}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Un juego de AB Studio. Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
+function ajustes() { hoja(`<h2>Ajustes</h2><button class="interr" data-b="apagaMudo" role="switch" aria-checked="${!P.mudo}"><span><b>Sonido</b></span><i></i></button>${volumenes()}${navigator.vibrate ? `<button class="interr" style="margin-top:8px" data-b="apagaVib" role="switch" aria-checked="${P.vib}"><span><b>Vibración</b></span><i></i></button>` : ''}<h3 class="tit">Accesibilidad</h3><button class="interr" data-b="apagaRobo" role="switch" aria-checked="${P.robo}"><span><b>Evento “Ya te la sabes, carnal”</b><small>Pide tocar un botón en el momento justo. Si lo apagas, el Mapache nunca aparece.</small></span><i></i></button><div class="acc">${boton('inicio', 'Listo', 1)}${boton('historia', 'Ver la historia')}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Un juego de AB Studio. Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
 function seguir() { cierra(); pausado = false; previo = 0; Sonido.atenua(false); }
 
 function resultados(f) {
@@ -129,7 +138,7 @@ function tienda() {
     const n = P.mejoras[k], pr = x.precios[n], ico = k === 'trompo' ? svg(dibujaTrompo(n), '0 0 120 140') : k === 'comal' ? svg(`<ellipse cx="32" cy="38" rx="30" ry="18" fill="#7e8b8e"/><ellipse cx="32" cy="35" rx="30" ry="18" fill="#3a4144"/><g transform="translate(6 16) scale(.4)">${TORTILLA}</g><g transform="translate(31 20) scale(.45 .4)">${RELLENO.suadero(22, 16, 32)}</g>`) : k === 'caja' ? ICONO.caja() : ICONO.cebolla();
     return `<div class="mej">${ico}<div><h3>${x.n}</h3><p>${pr ? (n ? '' : 'Ahora: ' + x.efecto[n] + '. ') + 'Mejora a: ' + x.efecto[n + 1] : x.efecto[n]}.</p><div class="niv">${x.precios.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>${!pr ? '<button disabled>Al máximo</button>' : !abierto(x.dia) ? `<button disabled>Desde el día ${x.dia}</button>` : `<button data-b="compra:${k}" ${P.dinero < pr ? 'disabled' : ''}>${pesos(pr)}</button>`}</div>`;
   }).join('');
-  const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Lilita,Impact" font-size="15" fill="#ffe16b">24 h</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
+  const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Lilita,Impact" font-size="12" fill="#ffe16b">LUCHA</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
   const d = Object.entries(DECO).map(([k, x]) => `<div class="mej">${ID[k]}<div><h3>${x.n}</h3><p>${x.efecto}.</p></div>${P.mejoras.deco.includes(k) ? '<button disabled>Ya es tuyo</button>' : `<button data-b="deco:${k}" ${P.dinero < x.precio ? 'disabled' : ''}>${pesos(x.precio)}</button>`}</div>`).join('');
   const y = $('hoja').scrollTop;
   hoja(`<h2>Mejora tu puesto</h2><div class="cartera">${ICONO.pesos()}${pesos(P.dinero)}</div>${m}<h3 class="sec">Decoración</h3>${d}<div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Inicio')}</div>`);
@@ -350,7 +359,7 @@ function accion(a, destino) {
   if (j.bloqueado()) return;
   if (q === 'poder') j.usarPoder(v); else if (q === 'insumo') j.tocarInsumo(v, destino); else if (q === 'trompo') j.cortarPastor(destino);
   else if (q === 'comal') j.tocarComal(+v, destino); else if (q === 'tabla') j.tocarTabla(+v);
-  else if (q === 'cliente') { j.elegir(v); Sonido.toca('boton'); }
+  else if (q === 'cliente') { if (guia) guia.pregunto = guia.i === 5 || guia.pregunto; j.elegir(v); Sonido.toca('boton'); }
   else if (q === 'tirar') j.tirar(); else if (q === 'deshacer') j.deshacer(); else if (q === 'reponer') j.reponer(); else if (q === 'entregar') j.entregar();
   sucio = true;
 }
@@ -397,7 +406,8 @@ const BOTON = {
   apagaRobo: () => { P.robo = !P.robo; guarda(); ajustes(); },
   repiteTutorial: () => { P.tutorial = false; diaSel = 1; guarda(); presentar(); },
   borrar: () => hoja(`<h2>¿Borrar tu progreso?</h2><p>Vas a perder ${pesos(P.dinero)}, tus mejoras y los días que ya abriste.</p><div class="acc">${boton('ajustes', 'No, conservarlo', 1)}${boton('borrarSi', 'Sí, borrar todo')}</div>`),
-  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM, robo: P.robo, vib: P.vib }; diaSel = 1; guarda(); inicio(); },
+  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM, robo: P.robo, vib: P.vib, mudo: P.mudo }; diaSel = 1; guarda(); cuentaHistoria(); },
+  historia: cuentaHistoria, apagaMudo: () => { P.mudo = Sonido.mudo = !P.mudo; Sonido.volumen(); guarda(); ajustes(); },
   gSigue: () => { if (guia) guia.visto = true; }, gSalta: () => terminaGuia(),
 };
 $('app').addEventListener('click', e => {
@@ -410,20 +420,25 @@ for (const ev of ['pointerup', 'keydown']) document.addEventListener(ev, () => S
 
 // ---------- Tutorial: cada paso mira el estado real de la partida ----------
 const enComal = k => j.comal.find(x => x && x.que === k), listoC = k => { const x = enComal(k); return x && j.estadoComal(x) === 'listo'; };
-const taco = () => j.tabla.find(Boolean);
+const enTabla = () => j.tabla.filter(x => x && x.base === 'taco'), conCarne = () => enTabla().filter(x => x.rell.length), faltaTop = () => j.tops.find(t => conCarne().length < 2 || conCarne().some(x => !x.tops.includes(t)));
+const enComalN = k => j.comal.filter(x => x && x.que === k).length, primerListo = k => $('cm-' + j.comal.findIndex(x => x && x.que === k && j.estadoComal(x) === 'listo'));
+// Primer pedido de la historia: doña Lucha acompaña con mensajes breves (m) y debajo va la instrucción (t)
 const PASOS = [
-  { t: '¡Llegó tu primer cliente! Su nota dice qué quiere: un taco de suadero con todo.', el: () => $('clientes').children[j.clientes.findIndex(Boolean)], boton: 1 },
-  { t: 'Toca la tortilla para ponerla en el comal.', el: () => $('in-tortilla'), ok: () => enComal('tortilla') || taco() },
-  { t: 'Ahora el suadero. Un montón alcanza para tres tacos.', el: () => $('in-suadero'), ok: () => enComal('suadero') || (taco() && taco().rell.length) },
-  { t: 'Espera a que el anillo se ponga verde. Si se llena de rojo, se quema.', el: () => $('comal'), ok: () => listoC('tortilla') || taco() },
-  { t: '¡Lista! Toca la tortilla para pasarla a la tabla.', el: () => $('cm-' + j.comal.indexOf(enComal('tortilla'))), ok: () => taco() },
-  { t: 'Cuando el suadero esté verde, tócalo: cae en el taco iluminado.', el: () => $('cm-' + j.comal.indexOf(enComal('suadero'))), ok: () => taco() && taco().rell.length },
-  { t: 'Lo pidió con todo: ponle cebolla, cilantro y salsa verde.', el: () => { const f = j.tops.find(t => !taco() || !taco().tops.includes(t)); return f && $('in-' + f); }, ok: () => taco() && j.tops.every(t => taco().tops.includes(t)) },
-  { t: 'Quedó perfecto. ¡Entrégalo y cobra!', el: () => $('bEntregar'), ok: () => j.atendidos > 0 },
-  { t: 'Si piden varios iguales, pon todas las tortillas juntas: lo que agregues cae en todos los iluminados. Toca un platillo para soltarlo o elegirlo.', el: () => $('tabla'), boton: 1 },
-  { t: 'La barra de cada nota es su paciencia. Entre más rápido y sin errores, mejor propina. ¡Suerte!', el: () => $('escena'), boton: 1 },
+  { m: 'Primero las tortillas, mijo.', t: 'Son dos: toca la tortilla dos veces.', el: () => $('in-tortilla'), ok: () => enComalN('tortilla') + enTabla().length >= 2 },
+  { m: 'Ahora sí, ponles su carnita.', t: 'Toca el suadero para echarlo al comal.', el: () => $('in-suadero'), ok: () => enComal('suadero') || conCarne().length },
+  { t: 'El anillo verde dice que ya está. Si se llena de rojo, se quema.', el: () => $('comal'), ok: () => listoC('tortilla') || enTabla().length },
+  { t: 'Pasa las dos tortillas a la tabla.', el: () => primerListo('tortilla'), ok: () => enTabla().length >= 2 },
+  { t: 'Espera el verde del suadero y tócalo: cae en los dos tacos.', el: () => $('cm-' + j.comal.indexOf(enComal('suadero'))), ok: () => conCarne().length >= 2 },
+  { m: 'Pregúntale cuál salsa quiere.', t: 'Toca al cliente.', el: () => $('clientes').children[j.clientes.findIndex(Boolean)], ok: () => guia.pregunto },
+  { m: '“De la verde, joven.”', t: 'Ponles cebolla, cilantro y salsa verde.', don: 1, el: () => { const f = faltaTop(); return f && $('in-' + f); }, ok: () => !faltaTop() },
+  { t: 'Quedaron bien bonitos. Toca Entregar.', el: () => $('bEntregar'), ok: () => j.atendidos > 0 },
+  { m: '¡Eso! Ya salió tu primera orden.', t: 'La barra de cada nota es su paciencia: entre más rápido, mejor propina.', el: () => $('escena'), boton: 1 },
 ];
-function iniciaGuia() { guia = { i: 0 }; j.congelar = j.sinQuemar = j.sinLlegadas = true; j.espera = 0; j.sinLlegadas = false; }
+const CARA_DON = 2;
+function iniciaGuia() {
+  const c = j.cola[0]; c.lineas = [{ plato: 'suadero', n: 2, tops: [...j.tops] }]; const otro = j.cola.find(x => x !== c && x.cara === CARA_DON); if (otro) otro.cara = c.cara; c.cara = CARA_DON; // el mismo vecino de la historia
+  guia = { i: 0 }; j.congelar = j.sinQuemar = true; j.sinLlegadas = false; j.espera = 0;
+}
 function terminaGuia() { if (j) { j.congelar = j.sinQuemar = j.sinLlegadas = false; } guia = null; P.tutorial = true; guarda(); $('globo').classList.remove('ve'); document.querySelectorAll('.guia').forEach(e => e.classList.remove('guia')); }
 function mueveGuia() {
   if (!guia || !j.llegaron) return; j.sinLlegadas = true;
@@ -432,7 +447,7 @@ function mueveGuia() {
   if (!p) return terminaGuia();
   const el = p.el(), g = $('globo');
   document.querySelectorAll('.guia').forEach(e => e !== el && e.classList.remove('guia')); if (el) el.classList.add('guia');
-  if (guia.pint !== guia.i) { guia.pint = guia.i; $('gTexto').textContent = p.t; $('gSigue').style.display = p.boton ? '' : 'none'; }
+  if (guia.pint !== guia.i) { guia.pint = guia.i; $('gTexto').innerHTML = p.m ? `<b>${p.m}</b>${p.t}` : p.t; $('gCara').innerHTML = p.don ? persona(CARA_DON) : VINETAS.retrato(); $('gCara').dataset.animo = 2; $('gSigue').style.display = p.boton ? '' : 'none'; }
   g.classList.add('ve');
   if (el) { const o = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(), arriba = r.top - o.top - g.offsetHeight - 16; g.style.top = (el.id === 'escena' || arriba < 50 ? Math.min(r.bottom - o.top + 14, o.height - g.offsetHeight - 8) : arriba) + 'px'; }
 }
@@ -450,7 +465,7 @@ $('iPesos').innerHTML = ICONO.pesos(); $('bAjustes').innerHTML = ICONO.ajustes()
 $('telon').innerHTML = `<svg viewBox="0 0 400 760" preserveAspectRatio="none">${TOLDO(0, 370)}</svg>`;
 $('chispas').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${62 + i * 37 % 36}%;animation-delay:-${i * .47}s;animation-duration:${3 + i % 4 * .7}s"></i>`).join('');
 // Presentación del estudio: breve y se salta con un toque
-{ const e = $('estudio'), fuera = () => { if (e.className) return; e.className = 'fuera'; $('inicio').classList.add('entra'); setTimeout(() => e.remove(), 450); }; e.addEventListener('pointerdown', fuera); setTimeout(fuera, reducido ? 700 : 1700); }
+{ const e = $('estudio'), fuera = () => { if (e.className) return; e.className = 'fuera'; $('inicio').classList.add('entra'); if (!P.historia) cuentaHistoria(); setTimeout(() => e.remove(), 450); }; e.addEventListener('pointerdown', fuera); setTimeout(fuera, reducido ? 700 : 1700); }
 inicio(); requestAnimationFrame(ciclo);
 window.saleConTodo = { get jornada() { return j; }, get progreso() { return P; } }; // útil para pruebas
 }

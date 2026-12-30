@@ -20,7 +20,7 @@ async function toma(b, n, t) {
   const dir = `${SAL}/${n}`; fs.mkdirSync(dir, { recursive: true });
   const p = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 }); p.on('pageerror', e => console.log(n, 'ERR', e.message));
   await p.clock.install({ time: 1e12 });
-  await p.addInitScript(([d, m]) => { localStorage.setItem('sale-con-todo.v1', JSON.stringify({ dia: d, dinero: 2650, mejoras: m, estrellas: { 1: 3 }, tutorial: true, robo: false, vE: 0, vM: 0 })); let s = 5; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }, [t.dia, t.mej]);
+  await p.addInitScript(([d, m]) => { localStorage.setItem('sale-con-todo.v1', JSON.stringify({ dia: d, dinero: 2650, mejoras: m, estrellas: { 1: 3 }, tutorial: true, robo: false, historia: true, vE: 0, vM: 0 })); let s = 5; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }, [t.dia, t.mej]);
   await p.goto('file://' + RAIZ + '/index.html'); await p.evaluate(() => document.fonts.ready); await p.clock.pauseAt(1e12 + 6e4);
   await p.clock.runFor(200);
   if (t.tienda) { await p.evaluate(() => document.querySelector('.tres [data-b=tienda]').click()); await p.clock.runFor(400); }

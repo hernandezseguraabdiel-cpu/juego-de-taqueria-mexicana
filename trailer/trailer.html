@@ -9,9 +9,11 @@
 .t{position:absolute;left:0;right:0;text-align:center;font:400 60px/1.02 Lilita;color:#fff;-webkit-text-stroke:13px #1a1022;paint-order:stroke fill;padding:0 18px;filter:drop-shadow(0 7px 0 #1a1022)}.t b{font-weight:400;color:#ffd91a}
 #per svg{position:absolute;bottom:0}.g{position:absolute;background:#fff6e0;border:6px solid #1a1022;border-radius:34px;font:400 50px/1.02 Lilita;color:#1a1022;padding:20px 24px;text-align:center;box-shadow:0 8px 0 #1a1022}
 .g:after{content:"";position:absolute;left:50%;bottom:-32px;border:16px solid transparent;border-top-color:#1a1022}
-#flash{background:#fff}#v>#cta{inset:auto 50px 44px;height:92px;place-items:center;background:linear-gradient(#ffe545 48%,#ffc40f 50%);border:6px solid #1a1022;border-radius:26px;box-shadow:0 9px 0 #1a1022;font:400 44px/80px Lilita;text-align:center;color:#1a1022}
+#flash{background:#fff}#v>#cta{inset:auto 50px 164px;height:92px;place-items:center;background:linear-gradient(#ffe545 48%,#ffc40f 50%);border:6px solid #1a1022;border-radius:26px;box-shadow:0 9px 0 #1a1022;font:400 44px/80px Lilita;text-align:center;color:#1a1022}
 .c{position:absolute;width:16px;height:20px;border:2px solid #1a1022}
-</style><div id="v"><div id="rayos"></div><img id="port"><div id="som"></div><div id="tel"><img id="toma"></div><div id="per"></div><div id="papel"></div><div id="conf"></div><div id="tit"></div><div id="cta">¡Pásele a jugar!</div><div id="flash"></div></div>
+#est{background:#fff}#est .ab{position:absolute;left:50px;top:270px;width:440px}#pres{position:absolute;left:0;right:0;top:664px;text-align:center;font:400 40px Lilita;color:#00102e}#neg{position:absolute;inset:0;background:#0a081e}
+#v>#firma{inset:auto 115px 26px;height:118px;background:#fff;border:6px solid #1a1022;border-radius:26px;box-shadow:0 7px 0 #1a1022;display:flex;align-items:center;justify-content:center;gap:16px;font:400 28px Lilita;color:#1a1022}#firma .ab{height:94px}
+</style><div id="v"><div id="rayos"></div><img id="port"><div id="som"></div><div id="tel"><img id="toma"></div><div id="per"></div><div id="papel"></div><div id="conf"></div><div id="tit"></div><div id="cta">¡Pásele a jugar!</div><div id="firma">Un juego de<img class="ab" src="ab-studio.webp"></div><div id="flash"></div><div id="est"><img class="ab" src="ab-studio.webp"><img class="ab" src="ab-studio.webp"><img class="ab" src="ab-studio.webp"><div id="pres">presenta</div><div id="neg"></div></div></div>
 <script src="../js/datos.js"></script><script src="../js/dibujos.js"></script>
 <script>
 const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), C=60/98*4, S0=8*C, D=1.25, FIN=S0+16*D;
@@ -42,12 +44,19 @@ const rayos=COL.map(([a,b])=>svg(`<rect width="1000" height="1000" fill="${a}"/>
 const gente=GENTE.map((_,i)=>persona(i)), cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sale=x=>1-Math.pow(1-cl(x),3);
 const rebote=x=>{x=cl(x);return 1+1.1*Math.pow(1-x,3)*Math.cos(x*9)}; // golpe de entrada con rebote
 $('papel').innerHTML=svg(PAPEL(6),'0 0 400 52');
+// Logo del estudio: A, B y nombre entran en los tres primeros tiempos del compás
+const PZ=[['0 50% 30% 0',-420,0],['0 0 30% 50%',420,0],['74% 0 0 0',0,260]];
+function estudio(t){
+  const q=C/4;[...document.querySelectorAll('#est .ab')].forEach((e,k)=>{const u=t-k*q,n=1-sale(u/.26);e.style.clipPath=`inset(${PZ[k][0]})`;e.style.opacity=cl(u/.08);e.style.transform=`translate(${PZ[k][1]*n}px,${PZ[k][2]*n}px)`;});
+  $('pres').style.opacity=cl((t-2.4*q)/.2);$('neg').style.opacity=cl((t-C+.2)/.2);
+}
 let puesto=-1;
 async function render(t){
+  $('est').style.display=t<C?'block':'none'; if(t<C)return estudio(t); t-=C;
   const i=G.findIndex(g=>t<g[1]), [a,b,tipo,d]=G[i], u=t-a, dur=Math.min(b,FIN+3)-a, f=u/dur, sal=t>=S0;
   const beat=sal?D/2:C/4, fase=((sal?t-S0:t)%beat)/beat, pulso=Math.pow(1-fase,3);
   const v=(id,si)=>$(id).style.display=si?'block':'none';
-  v('rayos',['juego','uno','todos','golpe'].includes(tipo));v('port',tipo==='port'||tipo==='fin');v('som',tipo==='port');v('tel',tipo==='juego');v('per',tipo==='uno'||tipo==='todos');v('papel',tipo!=='port'&&tipo!=='fin'&&tipo!=='golpe');v('cta',tipo==='fin');
+  v('rayos',['juego','uno','todos','golpe'].includes(tipo));v('port',tipo==='port'||tipo==='fin');v('som',tipo==='port');v('tel',tipo==='juego');v('per',tipo==='uno'||tipo==='todos');v('papel',tipo!=='port'&&tipo!=='fin'&&tipo!=='golpe');v('cta',tipo==='fin');$('firma').style.display=tipo==='fin'?'flex':'none';
   if(puesto!==i){puesto=i;
     if(d.col!==undefined)$('rayos').innerHTML=rayos[d.col];
     $('tit').innerHTML=tipo==='uno'?`<div class="g">${d.x}</div>`:d.x?`<div class="t">${d.x}</div>`:'';
@@ -66,7 +75,8 @@ async function render(t){
   else if(te){const g=tipo==='golpe',y=tipo==='port'?690:g?380:76;te.style.top=y+'px';te.style.fontSize=(g?168:tipo==='port'?72:66)+'px';te.style.transform=`scale(${rebote(u/.34)*(1+pulso*.03)}) rotate(${(i%2?1:-1)*(g?6:2.5)}deg)`;te.style.opacity=cl(u/.05);}
   if(tipo==='todos')[...$('per').children].forEach((s,k)=>{const fi=k<3?0:k<6?1:2,c=fi===0?k:fi===1?k-3:k-6,n=fi<2?3:4,w=fi===2?210:225,paso=fi===2?122:158,en=sale((u-k*.07)/.25),x=(540-(n-1)*paso-w)/2+c*paso;s.style.cssText=`width:${w}px;height:${w*146/120}px;left:${x}px;bottom:${[330,150,-40][fi]}px;transform:translateY(${(1-en)*900-Math.abs(Math.sin((t-S0)*Math.PI/(D/2)+k%2*Math.PI/2))*20}px)`;});
   if(d.conf)[...$('conf').children].forEach((c,k)=>{const r=q=>((Math.sin(k*91.7+q*47.3)*43758.5)%1+1)%1,w=u-.15,s=c.style;s.left=270+(r(1)-.5)*900*sale(w/.8)+'px';s.top=420-(300+r(2)*380)*sale(w/.5)+w*w*(150+r(3)*170)+'px';s.opacity=w>0?1:0;s.transform=`rotate(${w*400*(r(4)-.5)*3}deg) scaleY(${Math.cos(w*9+k)})`;});
-  $('cta').style.transform=`translateY(${(1-sale((u-.5)/.3))*220}px) scale(${1+Math.sin(u*8)*.018})`;
+  $('cta').style.transform=`translateY(${(1-sale((u-.35)/.3))*340}px) scale(${1+Math.sin(u*8)*.018})`;
+  $('firma').style.transform=`translateY(${(1-sale((u-.6)/.3))*220}px)`;
   $('flash').style.opacity=i>0?cl(1-u/.13)*(tipo==='golpe'||tipo==='fin'||(t<S0+.2&&t>=S0)?.95:.5):0;
 }
 </script>

@@ -1,4 +1,4 @@
-# Música del tráiler: 8 compases de cumbia (98 bpm) que revientan en 16 de salsa (192 bpm).
+# Música del tráiler: 1 compás de entrada para el logo del estudio, 8 compases de cumbia (98 bpm) que revientan en 16 de salsa (192 bpm).
 # Uso: python3 trailer/musica.py carpeta_salida
 import sys, os, shutil
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'musica'))
@@ -44,8 +44,16 @@ def salsa(p,t0):
     for c,o,v in((7,12,120),(8,0,115),(6,0,115),(6,12,112),(1,12,90)):
         for x in AC['Am'][1]: n(c,16,0,9,x+o,v)
     n(11,16,0,9,33,120); n(9,16,0,9,49,120); n(9,16,0,2,36,120)
+def entrada(p):
+    # un golpe por pieza del logo (A, B, nombre) y redoble hacia la cumbia
+    for k,a in enumerate(('Am','Dm','E7')):
+        bajo,vo=AC[a]; d=.55 if k<2 else .9
+        p.n(0,k,d,bajo,112,.003); p.n(9,k,.4,36,112,.003); p.n(9,k,.3,56,84,.003)
+        for x in vo: p.n(2,k,d,x+12,104,.003); p.n(5,k,d,x+12,70,.003)
+        for m in (0,.5,.75): p.n(9,k+m,.2,73 if m else 74,76)
+    for i in range(8): p.n(9,3+i*.125,.1,65 if i<4 else 66,72+i*6,.003)
 if __name__=='__main__':
-    p=Pista(11); t=cumbia(p,0,['tema2'])
+    p=Pista(11); entrada(p); t=cumbia(p,4,['tema2'])
     for k in range(8): p.n(9,t-1+k*.125,.1,65 if k<4 else 66,70+k*7)
     salsa(p,t)
     r=hornea('trailer',p,INS,B,t+64*K+1.2,False,-14); shutil.move(r['mp3'],sys.argv[1]+'/trailer.mp3')

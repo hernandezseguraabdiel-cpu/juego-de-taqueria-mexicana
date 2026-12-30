@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>¡Sale con todo!</title>
+<meta name="claude:search" content="Videojuego de cocina para celular sobre una taquería callejera mexicana de noche. El jugador calienta tortillas, cocina carnes en el comal, corta pastor del trompo, arma tacos, gorditas y quesadillas, cobra en pesos y mejora su puesto entre jornadas. Estética de cómic anime con trazo de tinta, noche azul cobalto, toldo rojo y música de cumbia y son. Estilo time management, cooking game, simulador de restaurante.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#141a5c">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main id="app">
+  <section id="inicio" class="pantalla activa">
+    <h1 class="oculto">¡Sale con todo!</h1>
+    <img id="portada" src="img/portada.webp" alt="Un joven taquero lanza una tortilla frente a su puesto de noche, con trompo de pastor y clientes emocionados">
+    <div id="chispas" aria-hidden="true"></div>
+    <div class="sup"><div class="ficha"><span id="iPesos"></span><b id="mDinero"></b></div><button data-b="ajustes" id="bAjustes" class="redondo" aria-label="Ajustes"></button></div>
+    <div class="menu">
+      <div class="elige"><button data-b="diaMenos" aria-label="Día anterior">‹</button><button data-b="jornadas" id="diaElegido"></button><button data-b="diaMas" aria-label="Día siguiente">›</button></div>
+      <button class="grande" data-b="jugar">Jugar</button>
+      <div class="tres"><button data-b="tienda"><span id="iPuesto"></span>Mi puesto</button><button data-b="jornadas"><span id="iDias"></span>Jornadas</button><button data-b="ayuda"><span id="iLibro"></span>Recetario</button></div>
+    </div>
+  </section>
+
+  <section id="juego" class="pantalla">
+    <header id="hud">
+      <button data-a="pausa" id="bPausa" aria-label="Pausa"></button>
+      <div class="venta"><b id="hVenta"></b><i><u id="hBarra"></u></i></div>
+      <div class="dato"><small>Clientes</small><b id="hCli"></b></div>
+      <div class="dato"><small>Perdidos</small><b id="hPer"></b></div>
+    </header>
+    <div id="escena"><div class="fondo" id="calle"></div><div id="clientes"></div><div id="aviso" role="status"></div></div>
+    <div id="comanda"><div id="cTexto"></div><button data-a="entregar" id="bEntregar">Entregar</button></div>
+    <div id="mesa"><div id="tabla" data-z="tabla"></div>
+      <button data-a="deshacer" class="util" aria-label="Deshacer"><span id="iDes"></span>Deshacer</button><button data-a="tirar" data-z="tirar" class="util" aria-label="Tirar"><span id="iTir"></span>Tirar</button></div>
+    <div id="cocina"><button data-a="trompo" id="trompo" aria-label="Trompo de pastor"></button><div id="comal" data-z="comal"></div></div>
+    <div id="insumos"><div id="crudos"></div><div id="tops"></div></div>
+    <div id="globo"><img src="img/taquero.webp" alt=""><p id="gTexto"></p><div><button data-b="gSalta" class="plano">Saltar tutorial</button><button data-b="gSigue" id="gSigue">Entendido</button></div></div>
+    <div id="fx"></div>
+  </section>
+
+  <div id="telon" aria-hidden="true"></div>
+  <div id="capa"><div id="hoja" role="dialog" aria-modal="true"></div></div>
+</main>
+<script src="js/datos.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/dibujos.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

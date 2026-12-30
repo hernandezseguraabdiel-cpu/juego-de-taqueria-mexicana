@@ -1,4 +1,4 @@
-# Música del tráiler: 1 compás de entrada para el logo del estudio, 8 compases de cumbia (98 bpm) que revientan en 16 de salsa (192 bpm).
+# Música del tráiler: 1 compás de entrada para el logo del estudio, 8 de cumbia sonidera (98 bpm) que revientan en 16 de salsa (192 bpm).
 # Uso: python3 trailer/musica.py carpeta_salida
 import sys, os, shutil
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'musica'))
@@ -44,16 +44,49 @@ def salsa(p,t0):
     for c,o,v in((7,12,120),(8,0,115),(6,0,115),(6,12,112),(1,12,90)):
         for x in AC['Am'][1]: n(c,16,0,9,x+o,v)
     n(11,16,0,9,33,120); n(9,16,0,9,49,120); n(9,16,0,2,36,120)
+INS.update({12:(12,120,44,45),13:(73,100,80,50),14:(48,70,64,70),15:(119,96,64,40)})
+# Cumbia sonidera del inicio: 4 compases ligeros (flauta y marimba) y 4 a todo (acordeón y metales)
+ACI=['Am','F','C','G','Am','F','E7','E7']
+FLAUTA=['A5:3 E5 A5 B5 C6:2','C6:3 A5 F5 A5 C6:2','B5:2 G5 E5 - G5 C6 B5','D6:3 B5 G5 A5 B5:2']
+ACOR=['E6 E6 - C6 A5 C6 E6:2','F6 E6 - C6 A5 C6 F5:2','G#5 B5 - D6 E6 D6 B5:2','E6 D6 B5 G#5 E5 G#5 B5 D6']
 def entrada(p):
-    # un golpe por pieza del logo (A, B, nombre) y redoble hacia la cumbia
-    for k,a in enumerate(('Am','Dm','E7')):
-        bajo,vo=AC[a]; d=.55 if k<2 else .9
-        p.n(0,k,d,bajo,112,.003); p.n(9,k,.4,36,112,.003); p.n(9,k,.3,56,84,.003)
-        for x in vo: p.n(2,k,d,x+12,104,.003); p.n(5,k,d,x+12,70,.003)
-        for m in (0,.5,.75): p.n(9,k+m,.2,73 if m else 74,76)
-    for i in range(8): p.n(9,3+i*.125,.1,65 if i<4 else 66,72+i*6,.003)
+    # logo del estudio: subida de marimba, una por pieza, sobre cuerdas que crecen
+    for k,(a,run) in enumerate((('Am',(57,64,69,72)),('F',(60,65,69,77)),('E7',(64,71,76,80)))):
+        bajo,vo=AC[a]; fin=k==2
+        p.n(0,k,.9 if not fin else 1.8,bajo,104,.003); p.n(9,k,.4,36,104,.003)
+        for i,x in enumerate(run): p.n(12,k+i*.25,.5,x+12,88+i*7,.003)
+        for x in vo: p.n(14,k,1 if not fin else 1.9,x+12,64+k*18,.003); p.n(4,k,.8,x+12,70,.003)
+        for m in (.5,.75): p.n(9,k+m,.2,73,60+k*8)
+    p.n(15,1,1,60,100,.003); p.n(9,2,2,49,96,.003)
+    for x in AC['E7'][1]: p.n(2,2,.5,x+12,100,.003)
+    for i,x in enumerate((65,65,66,66)): p.n(9,3+i*.25,.2,x,84+i*9,.003)
+def sonidera(p,t0):
+    for b,a in enumerate(ACI):
+        bajo,vo=AC[a]; q=t0+b*4; lleno=b>3; esc=MENOR if a=='E7' else DO
+        quinta=bajo+7; oct=bajo+12
+        # bajo sincopado, distinto al de la partida
+        for k,d,x in ((0,1.4,bajo),(1.5,.45,quinta),(2,.9,oct),(3,.45,quinta),(3.5,.45,bajo)): p.n(0,q+k,d,x,108)
+        for k in range(4):
+            p.n(9,q+k,.4,74,82); p.n(9,q+k+.5,.2,73,68); p.n(9,q+k+.75,.2,73,76)
+            p.n(9,q+k,.2,36,98 if k%2==0 else 70)
+            for i,x in enumerate(vo): p.n(4,q+k+.5+i*.012,.3,x+12,80); p.n(5,q+k+.5,.2,x+12,58)
+            if b>1: p.n(9,q+k+.5,.2,63,80); p.n(9,q+k+.75,.2,64 if k%2 else 63,90)
+            if lleno: p.n(9,q+k,.3,56,82); p.n(9,q+k+.5,.2,56,52)
+        for x in vo: p.n(14,q,3.9,x+12,54 if lleno else 66)
+        # marimba en arpegio
+        ar=[vo[0],vo[1],vo[2],vo[1]+12,vo[2],vo[1],vo[2],vo[0]+12]
+        for i,x in enumerate(ar): p.n(12,q+i*.5,.45,x+12,(74 if lleno else 92)+(8 if i%2==0 else 0))
+        if b in (0,4): p.n(9,q,2,49,88 if lleno else 70)
+        if not lleno: p.mel(13,q,frase(FLAUTA[b]),.5,104)
+        else:
+            p.mel(1,q,frase(ACOR[b-4]),.5,108,esc)
+            for d in ((1,1.5,3.5) if b<7 else (0,.75,1.5,2,3)):
+                for x in vo: p.n(2,q+d,.3,x+12,100)
+        if b==3:
+            for i in range(8): p.n(9,q+3+i*.125,.1,65 if i<4 else 66,74+i*6)
+    return t0+32
 if __name__=='__main__':
-    p=Pista(11); entrada(p); t=cumbia(p,4,['tema2'])
+    p=Pista(11); entrada(p); t=sonidera(p,4)
     for k in range(8): p.n(9,t-1+k*.125,.1,65 if k<4 else 66,70+k*7)
     salsa(p,t)
     r=hornea('trailer',p,INS,B,t+64*K+1.2,False,-14); shutil.move(r['mp3'],sys.argv[1]+'/trailer.mp3')

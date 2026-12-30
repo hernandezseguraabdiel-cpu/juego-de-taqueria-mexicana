@@ -39,3 +39,14 @@ Para itch.io, sube ese mismo archivo con el nombre `index.html`.
 
 - `node pruebas/reglas.js` revisa recetas, correcciones, cobro, quemado y derrota.
 - `node pruebas/bot.js 1.2` juega 60 jornadas por día a 1.2 s por acción y muestra qué tan difícil es cada una.
+
+## Tráiler
+
+Video vertical de 1080×1920 con jugadas reales, cumbia y salsa originales. Frases y tiempos están en el guion `G` de `trailer/trailer.html`. Requiere Playwright y lo mismo que `musica/componer.py`.
+
+```
+mkdir tomas
+python3 trailer/musica.py tomas
+node trailer/grabar.js tomas
+node trailer/armar.js tomas img/portada.webp trailer.mp4
+```

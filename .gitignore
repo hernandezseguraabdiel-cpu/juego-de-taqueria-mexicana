@@ -4,3 +4,5 @@ sale-con-todo.html
 node_modules/
 __pycache__/
 .env*
+tomas/
+*.mp4

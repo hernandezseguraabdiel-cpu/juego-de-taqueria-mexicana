@@ -5,5 +5,5 @@ const html = lee('index.html').replace('<link rel="stylesheet" href="css/estilo.
   
   .replace('<script src="js/sonido.js">', () => ['menu', 'partida', 'pico'].map(k => `<script src="js/musica-${k}.js"></script>\n`).join('') + '<script src="js/sonido.js">')
   .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n${lee(f)}</script>`)
-  .replace(/img\/(portada|taquero)\.webp/g, f => `data:image/webp;base64,${fs.readFileSync(aqui(f)).toString('base64')}`);
+  .replace(/img\/(portada|taquero|ab-studio)\.webp/g, f => `data:image/webp;base64,${fs.readFileSync(aqui(f)).toString('base64')}`);
 fs.writeFileSync(aqui('sale-con-todo.html'), html); console.log('sale-con-todo.html', Math.round(html.length / 1024) + ' KB');

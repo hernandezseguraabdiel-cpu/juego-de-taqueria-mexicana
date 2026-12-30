@@ -25,11 +25,11 @@
   <section id="juego" class="pantalla">
     <header id="hud">
       <button data-a="pausa" id="bPausa" aria-label="Pausa"></button>
-      <div class="venta"><b id="hVenta"></b><i><u id="hBarra"></u></i></div>
+      <div class="venta"><b><span id="hVenta"></span><em id="hRacha"></em><span id="chip" role="img"></span></b><i><u id="hBarra"></u></i></div>
       <div class="dato"><small>Clientes</small><b id="hCli"></b></div>
-      <div class="dato"><small>Perdidos</small><b id="hPer"></b></div>
+      <div id="hPer" role="img"></div>
     </header>
-    <div id="escena"><div class="fondo" id="calle"></div><div id="lluvia" aria-hidden="true"></div><div id="clientes"></div><div id="chip"></div><div id="cartel" role="status"></div><div id="aviso" role="status"></div></div>
+    <div id="escena"><div class="fondo" id="calle"></div><div id="lluvia" aria-hidden="true"></div><div id="clientes"></div><div id="cartel" role="status"></div><div id="aviso" role="status"></div></div>
     <div id="comanda"><div id="cTexto"></div><button data-a="entregar" id="bEntregar">Entregar</button></div>
     <div id="poderes"></div>
     <div id="mesa"><div id="tabla" data-z="tabla"></div>
@@ -41,6 +41,7 @@
     <div id="fx"></div>
   </section>
 
+  <div id="estudio"><img src="img/ab-studio.webp" alt="AB Studio"><i></i></div>
   <div id="telon" aria-hidden="true"></div>
   <div id="capa"><div id="hoja" role="dialog" aria-modal="true"></div></div>
 </main>

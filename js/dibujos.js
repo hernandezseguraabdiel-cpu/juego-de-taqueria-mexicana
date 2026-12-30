@@ -42,7 +42,7 @@ function dibujaItem(x) {
 }
 const dibujaPlato = (k, tops) => dibujaItem({ ...MENU[k], tops: tops || [] });
 
-const MONTON = (k, n = 3) => svg(`<ellipse cx="32" cy="40" rx="${12 + n * 5}" ry="${8 + n * 3}" fill="#00000040"/>` + RELLENO[k](10 + n * 4, 6 + n * 3, 34));
+const MONTON = (k, n = 3) => svg(`<ellipse cx="32" cy="40" rx="${12 + n * 5}" ry="${8 + n * 3}" fill="#00000040"/>` + RELLENO[k](10 + n * 4, 6 + n * 3, 34), '5 8 54 54');
 function dibujaComal(x) {
   if (x.que === 'tortilla') return svg(TORTILLA);
   if (x.que === 'gordita') return dibujaItem({ base: 'gordita', cerrada: true, rell: [], tops: [] });
@@ -76,6 +76,7 @@ const ICONO = {
   si: () => svg(`<circle cx="32" cy="32" r="28" fill="#2f9e3a" stroke="${INK}" stroke-width="4"/><path d="M18 33l10 10 19-21" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
   mal: () => svg(`<circle cx="32" cy="32" r="28" fill="#c3121f" stroke="${INK}" stroke-width="4"/><path d="M21 21l22 22M43 21L21 43" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`),
 };
+ICONO.corazon = () => svg(`<path d="M32 57Q5 39 8 21 11 7 23 8q7 1 9 8 2-7 9-8 12-1 15 13 3 18-24 36z" fill="currentColor" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M17 22q1-6 6-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/>`);
 // Poderes, eventos y caja de seguridad
 const TR = (d, c, w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const FI = (d, f, w = 3) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;

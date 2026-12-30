@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id), pesos = n => '$' + Math.round(n).toLocaleString('es-MX');
 const CLAVE = 'sale-con-todo.v1';
-const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, caja: 0, deco: [] }, estrellas: {}, tutorial: false, poderes: [], vistos: [], robo: true, vE: .8, vM: .7 });
+const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, caja: 0, deco: [] }, estrellas: {}, tutorial: false, poderes: [], vistos: [], robo: true, marcas: {}, vib: true, vE: .8, vM: .7 });
 let P = nuevo();
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) P = { ...P, ...g, mejoras: { ...P.mejoras, ...g.mejoras } }; if (g && g.efectos === false) P.vE = 0; if (g && g.musica === false) P.vM = 0; delete P.efectos; delete P.musica; } catch (e) { /* sin almacenamiento: se juega igual */ }
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) { /* nada */ } };
@@ -36,7 +36,8 @@ function pintaDia() {
 }
 function jornadas() {
   const n = Math.max(DIAS.length, P.dia);
-  hoja(`<h2>Jornadas</h2><p>Llevas ${Object.values(P.estrellas).reduce((a, b) => a + b, 0)} estrellas. Repite un día para mejorar tu marca.</p><div class="dias">` + Array.from({ length: n }, (_, i) => i + 1).map(d => `<button data-b="irDia:${d}" class="${d === diaSel ? 'on' : ''}" ${d > P.dia ? 'disabled' : ''} aria-label="Día ${d}: ${configDia(d).titulo}">${d > P.dia ? ICONO.candado() : `<b>${d}</b>${estrellitas(P.estrellas[d] || 0)}`}</button>`).join('') + `</div><div class="acc">${boton('inicio', 'Volver')}</div>`);
+  const e = Object.values(P.estrellas).reduce((a, b) => a + b, 0), c = new Jornada(diaSel, P.mejoras);
+  hoja(`<h2>Jornadas</h2><div class="avance"><span>${ICONO.estrella()}</span><i><u style="width:${e / n / 3 * 100}%"></u></i><b>${e} de ${n * 3}</b></div><div class="dias">` + Array.from({ length: n }, (_, i) => i + 1).map(d => `<button data-b="irDia:${d}" class="${d === diaSel ? 'on' : ''}" ${d > P.dia ? 'disabled' : ''} aria-label="Día ${d}: ${configDia(d).titulo}">${d > P.dia ? ICONO.candado() : `<b>${d}</b>${estrellitas(P.estrellas[d] || 0)}`}</button>`).join('') + `</div><div class="detalle"><h3>Día ${diaSel}: ${c.cfg.titulo}</h3><div><span>Clientes<b>${c.total}</b></span><span>Límite de perdidos<b>${c.limite}</b></span><span>Tu marca<b>${P.marcas[diaSel] ? pesos(P.marcas[diaSel]) : 'Sin marca'}</b></span></div></div><div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Volver')}</div>`);
 }
 // Poderes ya desbloqueados. Los nuevos se equipan solos mientras haya lugar.
 const misPoderes = () => Object.keys(PODERES).filter(k => PODERES[k].dia <= P.dia);
@@ -77,7 +78,7 @@ function abrePuesto() {
   if (!siguiente) return; j = siguiente; siguiente = null; j.avisa = suceso; j.poderes = diaSel < 2 ? [] : P.poderes.filter(k => PODERES[k].dia <= P.dia).slice(0, MAX_EQUIPADOS); cierra(); pantalla('juego');
   $('calle').innerHTML = `<svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${fondoJuego(P.mejoras.deco)}</svg><svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${frenteJuego(P.mejoras.deco)}</svg>`;
   $('fx').innerHTML = ''; $('aviso').className = ''; $('cartel').className = ''; $('chip').className = ''; $('robo').className = ''; $('robo').innerHTML = ''; $('escena').className = ''; delete $('juego').dataset.poder;
-  arma(); pausado = false; guia = null; $('globo').classList.remove('ve');
+  vistosC = new Set(); ventaV = 0; arma(); pausado = false; guia = null; $('globo').classList.remove('ve');
   if (diaSel === 1 && !P.tutorial) iniciaGuia();
   Sonido.pon('partida'); sucio = true; const [x, y] = centro($('escena')); if (!guia) brota('dia', x, y, `Día ${j.dia}<small>¡A darle!</small>`, 1500);
 }
@@ -92,13 +93,13 @@ function hojaPausa() {
 const volumenes = () => [['vM', 'Música'], ['vE', 'Efectos']].map(([k, t]) => `<label class="vol"><span>${t}</span><input type="range" id="${k}" min="0" max="1" step=".05" value="${P[k]}"></label>`).join('');
 $('hoja').addEventListener('input', e => { const k = e.target.id; if (k !== 'vM' && k !== 'vE') return; P[k] = +e.target.value; Sonido.musica = P.vM; Sonido.efectos = P.vE; Sonido.volumen(); guarda(); });
 $('hoja').addEventListener('change', e => { if (e.target.id === 'vE') Sonido.toca('cobro'); });
-function ajustes() { hoja(`<h2>Ajustes</h2>${volumenes()}<h3 class="tit">Accesibilidad</h3><button class="interr ${P.robo ? 'on' : ''}" data-b="apagaRobo" role="switch" aria-checked="${P.robo}"><span><b>Evento “Ya te la sabes, carnal”</b><small>Pide tocar un botón en el momento justo. Si lo apagas, el Mapache nunca aparece.</small></span><i></i></button><div class="acc">${boton('inicio', 'Listo', 1)}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
+function ajustes() { hoja(`<h2>Ajustes</h2>${volumenes()}${navigator.vibrate ? `<button class="interr" style="margin-top:8px" data-b="apagaVib" role="switch" aria-checked="${P.vib}"><span><b>Vibración</b></span><i></i></button>` : ''}<h3 class="tit">Accesibilidad</h3><button class="interr" data-b="apagaRobo" role="switch" aria-checked="${P.robo}"><span><b>Evento “Ya te la sabes, carnal”</b><small>Pide tocar un botón en el momento justo. Si lo apagas, el Mapache nunca aparece.</small></span><i></i></button><div class="acc">${boton('inicio', 'Listo', 1)}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Un juego de AB Studio. Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
 function seguir() { cierra(); pausado = false; previo = 0; Sonido.atenua(false); }
 
 function resultados(f) {
   pausado = true; Sonido.chispas(0); Sonido.remate(f.gano ? 'gana' : 'pierde');
   if (f.gano) for (let i = 0; i < f.estrellas; i++) setTimeout(() => Sonido.toca('estrella'), 350 + i * 300);
-  P.dinero += f.premio;
+  P.dinero += f.premio; const antes = P.marcas[j.dia] || 0, marca = f.gano && antes && f.neto > antes; if (f.gano) P.marcas[j.dia] = Math.max(antes, f.neto);
   if (f.gano) { P.estrellas[j.dia] = Math.max(P.estrellas[j.dia] || 0, f.estrellas); P.dia = Math.max(P.dia, j.dia + 1); diaSel = j.dia + 1; }
   guarda();
   const okV = j.ventas >= j.meta, okC = j.perdidos < j.limite;
@@ -107,12 +108,19 @@ function resultados(f) {
   hoja(`<h2>${f.gano ? '¡Jornada lograda!' : 'Hoy no se logró'}</h2>
   ${f.gano ? '<div class="heroe"><img src="img/taquero.webp" alt=""></div>' : `<div class="heroe mal" data-animo="0">${persona(ultimo)}</div>`}
   ${f.gano ? `<div class="estG">${[1, 2, 3].map(i => `<span class="${i > f.estrellas ? 'no' : ''}">${ICONO.estrella()}</span>`).join('')}</div>` : ''}
-  <p>${por} ${tip}</p>
+  ${marca ? '<div class="record">¡Nueva marca!</div>' : ''}<p class="cen">${por} ${tip}</p>
   <div class="cond">${ICONO[okV ? 'si' : 'mal']()}<span>Meta de ventas</span><b>${pesos(j.ventas)} de ${pesos(j.meta)}</b></div>
   <div class="cond">${ICONO[okC ? 'si' : 'mal']()}<span>Clientes perdidos</span><b>${j.perdidos} (límite ${j.limite})</b></div>
   ${f.gano && f.estrellas < 3 ? `<p style="font-size:15px">Para más estrellas: ${[j.perdidos ? 'que no se vaya nadie' : '', j.errores || j.quemados > 2 ? 'sin entregas equivocadas y máximo dos quemados' : ''].filter(Boolean).join('; ')}.</p>` : ''}
-  <div class="cta"><div><span>Ventas</span><span>${pesos(j.ventas)}</span></div><div><span>Propinas</span><span>${pesos(j.propinas)}</span></div>${j.gastos ? `<div><span>Ingredientes repuestos</span><span>−${pesos(j.gastos)}</span></div>` : ''}${j.robado ? `<div><span>Se lo llevó el Mapache</span><span>−${pesos(j.robado)}</span></div>` : ''}${f.gano ? '' : `<div><span>Jornada sin meta: te quedas la mitad</span><span>−${pesos(f.neto - f.premio)}</span></div>`}<div class="tot"><span>Ganaste</span><span>${pesos(f.premio)}</span></div></div>
-  <div class="acc">${f.gano ? boton('jugar', 'Siguiente día', 1) : boton('jugar', 'Intentar de nuevo', 1)}${boton('tienda', 'Mejorar el puesto')}${boton('inicio', 'Inicio')}</div>`);
+  <div class="cta"><div><span>Ventas</span><span>${pesos(j.ventas)}</span></div><div><span>Propinas</span><span>${pesos(j.propinas)}</span></div>${j.gastos ? `<div><span>Ingredientes repuestos</span><span>−${pesos(j.gastos)}</span></div>` : ''}${j.robado ? `<div><span>Se lo llevó el Mapache</span><span>−${pesos(j.robado)}</span></div>` : ''}${f.gano ? '' : `<div><span>Jornada sin meta: te quedas la mitad</span><span>−${pesos(f.neto - f.premio)}</span></div>`}<div class="tot"><span>Ganaste</span><span id="rTot">${pesos(f.premio)}</span></div></div>
+  <div class="acc">${f.gano ? boton('jugar', 'Siguiente día', 1) : boton('jugar', 'Intentar de nuevo', 1)}<div class="dos">${boton('tienda', 'Mi puesto')}${boton('inicio', 'Inicio')}</div></div>`);
+  cuentaHasta($('rTot'), f.premio, 1100, 500);
+}
+// Sube el número poco a poco; si la hoja se cierra, se detiene solo
+function cuentaHasta(el, n, ms, espera) {
+  if (reducido || !n) return; const t0 = performance.now() + espera; el.textContent = pesos(0);
+  const paso = t => { if (!el.isConnected) return; const f = Math.max(0, Math.min(1, (t - t0) / ms)); el.textContent = pesos(n * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
 }
 
 function tienda() {
@@ -121,10 +129,10 @@ function tienda() {
     const n = P.mejoras[k], pr = x.precios[n], ico = k === 'trompo' ? svg(dibujaTrompo(n), '0 0 120 140') : k === 'comal' ? svg(`<ellipse cx="32" cy="38" rx="30" ry="18" fill="#7e8b8e"/><ellipse cx="32" cy="35" rx="30" ry="18" fill="#3a4144"/><g transform="translate(6 16) scale(.4)">${TORTILLA}</g><g transform="translate(31 20) scale(.45 .4)">${RELLENO.suadero(22, 16, 32)}</g>`) : k === 'caja' ? ICONO.caja() : ICONO.cebolla();
     return `<div class="mej">${ico}<div><h3>${x.n}</h3><p>${pr ? (n ? '' : 'Ahora: ' + x.efecto[n] + '. ') + 'Mejora a: ' + x.efecto[n + 1] : x.efecto[n]}.</p><div class="niv">${x.precios.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>${!pr ? '<button disabled>Al máximo</button>' : !abierto(x.dia) ? `<button disabled>Desde el día ${x.dia}</button>` : `<button data-b="compra:${k}" ${P.dinero < pr ? 'disabled' : ''}>${pesos(pr)}</button>`}</div>`;
   }).join('');
-  const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Chango,Impact" font-size="15" fill="#ffe16b">24 h</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
+  const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Lilita,Impact" font-size="15" fill="#ffe16b">24 h</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
   const d = Object.entries(DECO).map(([k, x]) => `<div class="mej">${ID[k]}<div><h3>${x.n}</h3><p>${x.efecto}.</p></div>${P.mejoras.deco.includes(k) ? '<button disabled>Ya es tuyo</button>' : `<button data-b="deco:${k}" ${P.dinero < x.precio ? 'disabled' : ''}>${pesos(x.precio)}</button>`}</div>`).join('');
   const y = $('hoja').scrollTop;
-  hoja(`<h2>Mejora tu puesto</h2><div class="cartera">${ICONO.pesos()}${pesos(P.dinero)}</div><div style="height:8px"></div>${m}<h3 style="margin:14px 0 8px">Decoración</h3>${d}<div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Inicio')}</div>`);
+  hoja(`<h2>Mejora tu puesto</h2><div class="cartera">${ICONO.pesos()}${pesos(P.dinero)}</div>${m}<h3 class="sec">Decoración</h3>${d}<div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Inicio')}</div>`);
   return y;
 }
 function compra(k, deco) {
@@ -172,9 +180,11 @@ function modsIcono(tops) {
 const corto = (t, n) => n < 2 ? t : t.replace(/quesadilla(s?) con/, 'quesa$1 con').replace(/(gorditas?) de chicharrón/, '$1').replace('sin salsa verde', 'sin verde').replace('sin salsa roja', 'sin roja');
 function pinta() {
   sucio = false;
-  $('hVenta').textContent = `${pesos(j.ventas)} de ${pesos(j.meta)}`; $('hBarra').style.transform = `scaleX(${Math.min(1, j.ventas / j.meta)})`;
+  $('hBarra').style.transform = `scaleX(${Math.min(1, j.ventas / j.meta)})`;
   document.querySelector('.venta').classList.toggle('ok', j.ventas >= j.meta);
-  $('hCli').textContent = `${j.llegaron}/${j.total}`; $('hPer').textContent = `${j.perdidos}/${j.limite}`; $('hPer').parentNode.classList.toggle('mal', j.perdidos > 0);
+  $('hCli').textContent = `${j.llegaron}/${j.total}`; $('hPer').setAttribute('aria-label', `${j.perdidos} clientes perdidos de ${j.limite}`);
+  pon('hPer', Array.from({ length: j.limite }, (_, i) => `<span class="${i >= j.limite - j.perdidos ? 'no' : ''}">${ICONO.corazon()}</span>`).join(''));
+  $('hRacha').textContent = j.racha > 1 ? `×${j.racha}` : ''; $('hRacha').className = j.racha > 1 ? 've' : '';
   // Clientes: cada lugar se redibuja solo si cambia, para no repetir la animación de entrada
   const cl = $('clientes'); while (cl.children.length < 3) cl.insertAdjacentHTML('beforeend', '<div></div>');
   j.clientes.forEach((c, i) => {
@@ -209,6 +219,16 @@ function pinta() {
     }
     $('reponer').classList.toggle('urge', bajo);
   }
+  rebotes();
+}
+// Lo recién llegado al comal o a la tabla cae con un rebote
+let vistosC = new Set(), ventaV = 0;
+const rebota = el => { if (el && !reducido) el.animate([{ transform: 'translateY(-22px) scale(1.18)' }, { transform: 'translateY(0) scale(1.1,.86)', offset: .55 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
+function rebotes() {
+  const hay = new Set();
+  j.comal.forEach((x, i) => { if (x) { hay.add('c' + x.id); if (!vistosC.has('c' + x.id)) rebota($('cm-' + i)); } });
+  j.tabla.forEach(x => { if (x) { const k = 't' + x.id, n = k + ':' + (x.tops.length + x.rell.length); hay.add(k); hay.add(n); if (!vistosC.has(n)) rebota(document.querySelector(`[data-a="tabla:${x.id}"] svg`)); } });
+  vistosC = hay;
 }
 function pintaPoderes() {
   if (!j.poderes.length) return;
@@ -221,6 +241,7 @@ function pintaPoderes() {
   }
 }
 function pintaBarras() {
+  ventaV = Math.abs(j.ventas - ventaV) < 1 || reducido || j.ventas < ventaV ? j.ventas : ventaV + (j.ventas - ventaV) * .14; const tv = `${pesos(ventaV)} de ${pesos(j.meta)}`; if ($('hVenta').textContent !== tv) $('hVenta').textContent = tv;
   pintaPoderes(); pintaRobo();
   j.comal.forEach((x, i) => {
     const b = x && $('cm-' + i); if (!b) return; const p = j.progreso(x), c = b.querySelectorAll('.an circle');
@@ -261,13 +282,30 @@ function aviso(t, cl = '', ms = 1900) { const a = $('aviso'); a.textContent = t;
 const centro = el => { const r = el.getBoundingClientRect(), o = $('app').getBoundingClientRect(); return [r.left - o.left + r.width / 2, r.top - o.top + r.height / 2]; };
 function brota(cl, x, y, html = '', ms = 1300, vars = '') { const d = document.createElement('div'); d.className = cl; d.style.cssText = `left:${x}px;top:${y}px;${vars}`; d.innerHTML = html; $('fx').append(d); setTimeout(() => d.remove(), ms); return d; }
 function confeti(x, y) { if (reducido) return; const c = ['#e4117f', '#ffd23f', '#1fb5a8', '#ff7a1f', '#6cb33f', '#fff']; for (let i = 0; i < 18; i++) { const a = Math.random() * 6.3, d = 50 + Math.random() * 90; brota('conf', x, y, '', 900, `background:${c[i % 6]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 20}px`); } }
+const vibra = p => { if (P.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } };
+const sacude = el => { if (!reducido) el.animate([0, -7, 6, -4, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 320 }); };
+// El cliente se despide: feliz hacia un lado o molesto hacia el otro
+function despide(i, bien) {
+  const p = $('clientes').children[i] && $('clientes').children[i].querySelector('.persona'); if (!p || reducido) return;
+  const r = p.getBoundingClientRect(), o = $('escena').getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'adios'; d.dataset.animo = bien ? 2 : 0; d.style.cssText = `left:${r.left - o.left}px;top:${r.top - o.top}px;width:${r.width}px;height:${r.height}px`; d.append(p.cloneNode(true)); $('escena').append(d);
+  const l = i < 1 || (i < 2 && !bien) ? -1 : 1;
+  d.animate(bien ? [{ transform: 'none' }, { transform: 'translateY(-16px)', offset: .22 }, { transform: 'none', offset: .4 }, { transform: `translateX(${l * o.width * .6}px)`, opacity: 0 }] : [{ transform: 'none' }, { transform: `translateX(${l * o.width * .6}px)`, opacity: 0 }], { duration: bien ? 850 : 700, easing: 'ease-in' }).onfinish = () => d.remove();
+}
+function monedas(x, y) {
+  if (reducido) return; const [a, b] = centro($('hVenta'));
+  for (let i = 0; i < 7; i++) { const m = brota('moneda', x, y, ICONO.pesos(), 1400), dx = (Math.random() - .5) * 90, dy = -20 - Math.random() * 50;
+    m.animate([{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.1)`, offset: .35, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${a - x}px),calc(-50% + ${b - y}px)) scale(.6)` }], { duration: 620 + i * 60, fill: 'forwards', easing: 'ease-out' }).onfinish = () => m.remove(); }
+  setTimeout(() => { const v = document.querySelector('.venta'); v.animate([{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { duration: 260 }); }, 640);
+}
+const VIBRA = { mal: [40, 40, 40], quemado: 60, perdido: [70, 50, 70], cobro: [12, 30, 24], aTabla: 8, agrega: 8, alComal: 8, corte: 12, poder: 35 };
 function suceso(t, d = {}) {
-  sucio = true; const S = k => Sonido.toca(k);
+  sucio = true; if (VIBRA[t]) vibra(VIBRA[t]); const S = k => Sonido.toca(k);
   if (t === 'no') { S('no'); aviso(d.msg); }
-  else if (t === 'mal') { S('mal'); aviso(d.msg, 'malo', 3200); }
+  else if (t === 'mal') { S('mal'); sacude($('comanda')); aviso(d.msg, 'malo', 3200); }
   else if (t === 'alComal' || t === 'dobla') { S('comal'); const [x, y] = centro($('comal').children[d.i]); if (!reducido) brota('humo', x - 13, y - 20, '', 800); }
   else if (t === 'listo') S('listo');
-  else if (t === 'quemado') { S('quemado'); aviso('¡Se quemó! Toca para rasparlo.', 'malo'); }
+  else if (t === 'quemado') { S('quemado'); sacude($('comal')); aviso('¡Se quemó! Toca para rasparlo.', 'malo'); }
   else if (t === 'agrega') S(d.k === 'verde' || d.k === 'roja' ? 'salsa' : 'agrega');
   else if (t === 'corte' || t === 'abre') S('corte');
   else if (t === 'aTabla') S('tabla');
@@ -282,7 +320,7 @@ function suceso(t, d = {}) {
   else if (t === 'evento') {
     const pr = d.k === 'pico' || d.k === 'cena', E = $('escena');
     if (d.fase === 'anuncio') { S('evento'); cartel(d.k); }
-    else if (d.fase === 'empieza') { E.className = 'ev-' + d.k; $('chip').innerHTML = `${ICONO['e_' + d.k]()}${EVENTOS[d.k].n}`; $('chip').className = 've'; if (pr) { S('pico'); Sonido.pon('pico'); } }
+    else if (d.fase === 'empieza') { E.className = 'ev-' + d.k; $('chip').innerHTML = ICONO['e_' + d.k](); $('chip').setAttribute('aria-label', EVENTOS[d.k].n); $('chip').className = 've'; if (pr) { S('pico'); Sonido.pon('pico'); } }
     else { E.className = ''; $('chip').className = ''; if (pr) Sonido.pon('partida'); }
   }
   else if (t === 'poder') {
@@ -293,9 +331,9 @@ function suceso(t, d = {}) {
   else if (t === 'poderFin') { S('poderFin'); delete $('juego').dataset.poder; aviso(`Se acabó: ${PODERES[d.k].n.replace(/[¡!]/g, '')}.`); }
   else if (t === 'manos') { S('agrega'); const [x, y] = centro($('tabla')); brota('pop', x, y, '¡Taco armado!'); }
   else if (t === 'robo') abreRobo(d.fase);
-  else if (t === 'perdido') { ultimo = d.c.cara; S('perdido'); aviso(`Se fue un cliente sin comer (${j.perdidos} de ${j.limite}).`, 'malo', 2800); }
+  else if (t === 'perdido') { ultimo = d.c.cara; despide(d.i, false); S('perdido'); aviso(`Se fue un cliente sin comer (${j.perdidos} de ${j.limite}).`, 'malo', 2800); }
   else if (t === 'cobro') {
-    S('cobro'); const [x, y] = centro($('clientes').children[d.i]); confeti(x, y);
+    S('cobro'); const [x, y] = centro($('clientes').children[d.i]); confeti(x, y); monedas(x, y); despide(d.i, true);
     brota('pop', Math.max(80, Math.min($('app').clientWidth - 80, x)), y, `+${pesos(d.venta)}<small>+${pesos(d.propina)} propina${d.picosa ? ' con salsa' : ''}</small>${d.racha > 1 ? `<small>Racha de ${d.racha}</small>` : ''}`);
   }
   else if (t === 'fin') { const f = d; pausado = true; Sonido.pon(null); setTimeout(() => { if (j && j.fin === f) resultados(f); }, 900); }
@@ -355,15 +393,16 @@ const BOTON = {
   reiniciar: () => presentar(),
   diaMenos: () => { diaSel = Math.max(1, diaSel - 1); pintaDia(); }, diaMas: () => { diaSel = Math.min(P.dia, diaSel + 1); pintaDia(); },
   ajustes, jornadas,
+  apagaVib: () => { P.vib = !P.vib; guarda(); ajustes(); vibra(40); },
   apagaRobo: () => { P.robo = !P.robo; guarda(); ajustes(); },
   repiteTutorial: () => { P.tutorial = false; diaSel = 1; guarda(); presentar(); },
   borrar: () => hoja(`<h2>¿Borrar tu progreso?</h2><p>Vas a perder ${pesos(P.dinero)}, tus mejoras y los días que ya abriste.</p><div class="acc">${boton('ajustes', 'No, conservarlo', 1)}${boton('borrarSi', 'Sí, borrar todo')}</div>`),
-  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM, robo: P.robo }; diaSel = 1; guarda(); inicio(); },
+  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM, robo: P.robo, vib: P.vib }; diaSel = 1; guarda(); inicio(); },
   gSigue: () => { if (guia) guia.visto = true; }, gSalta: () => terminaGuia(),
 };
 $('app').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b || b.disabled) return; Sonido.abrir(); Sonido.toca('boton');
-  const [f, v] = b.dataset.b.split(':'); if (f === 'compra') compra(v); else if (f === 'deco') compra(v, true); else if (f === 'equipa') equipa(v); else if (f === 'irDia') { diaSel = +v; inicio(); } else BOTON[f]();
+  const [f, v] = b.dataset.b.split(':'); if (f === 'compra') compra(v); else if (f === 'deco') compra(v, true); else if (f === 'equipa') equipa(v); else if (f === 'irDia') { diaSel = +v; pintaDia(); jornadas(); } else BOTON[f]();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); if (Sonido.ctx) document.hidden ? Sonido.ctx.suspend() : Sonido.ctx.resume(); });
 // El navegador solo permite sonido después del primer toque
@@ -410,6 +449,8 @@ function ciclo(t) {
 $('iPesos').innerHTML = ICONO.pesos(); $('bAjustes').innerHTML = ICONO.ajustes(); $('iPuesto').innerHTML = ICONO.puesto(); $('iLibro').innerHTML = ICONO.libro(); $('iDias').innerHTML = ICONO.estrella();
 $('telon').innerHTML = `<svg viewBox="0 0 400 760" preserveAspectRatio="none">${TOLDO(0, 370)}</svg>`;
 $('chispas').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${62 + i * 37 % 36}%;animation-delay:-${i * .47}s;animation-duration:${3 + i % 4 * .7}s"></i>`).join('');
+// Presentación del estudio: breve y se salta con un toque
+{ const e = $('estudio'), fuera = () => { if (e.className) return; e.className = 'fuera'; $('inicio').classList.add('entra'); setTimeout(() => e.remove(), 450); }; e.addEventListener('pointerdown', fuera); setTimeout(fuera, reducido ? 700 : 1700); }
 inicio(); requestAnimationFrame(ciclo);
 window.saleConTodo = { get jornada() { return j; }, get progreso() { return P; } }; // útil para pruebas
 }

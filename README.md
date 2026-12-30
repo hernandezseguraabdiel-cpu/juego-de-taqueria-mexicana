@@ -49,7 +49,7 @@ Para itch.io, sube ese mismo archivo con el nombre `index.html`.
 | `js/dibujos.js` | Todos los gráficos SVG. |
 | `js/sonido.js` | Mezcla de música y efectos. |
 | `musica/componer.py` | Partituras. Genera `js/musica-*.js` (requiere fluidsynth, fluid-soundfont-gm, ffmpeg y mido). |
-| `img/` | Portada y retrato del taquero. |
+| `img/` | Portada, retrato del taquero y logo de AB Studio. |
 | `js/juego.js` | Pantallas, controles, tutorial, tienda y guardado. |
 | `empaquetar.js` | Vuelve a generar `sale-con-todo.html` después de un cambio. |
 

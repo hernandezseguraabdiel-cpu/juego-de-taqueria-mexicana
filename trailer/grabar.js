@@ -2,16 +2,16 @@
 const { foto, BANDERAS } = require('./foto.js');
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), SAL = process.argv[2], SOLO = process.argv[3], FPS = 30;
-const bot = fs.readFileSync(RAIZ + '/pruebas/bot.js', 'utf8'), accion = bot.slice(bot.indexOf('function accion'), bot.indexOf('if (require.main'));
+const bot = fs.readFileSync(RAIZ + '/pruebas/bot.js', 'utf8'), accion = bot.slice(bot.indexOf('function poder'), bot.indexOf('if (require.main'));
 const TODO = { comal: 2, trompo: 2, recipientes: 2, deco: ['papel', 'luces', 'letrero', 'bocina', 'altar'] }, NADA = { comal: 0, trompo: 0, recipientes: 0, deco: ['papel'] };
 // dia, mejoras, segundos, ritmo del bot y preparación de la escena
 const TOMAS = {
   tacos: { dia: 3, mej: NADA, s: 3, ritmo: .21, pre: `C([['campechano',2,T]],.95,0);C([['pastor',2,T.slice(1)]],.9,2);M('tortilla',5);M('tortilla',5);M('suadero',9,3);M('longaniza',9,3);` },
   salsa: { dia: 3, mej: NADA, s: 3, ritmo: .24, pre: `C([['pastor',3,T]],.6,3);C([['longaniza',2,T]],.9,6);for(let i=0;i<3;i++)B('taco',['pastor'],[]);M('tortilla',4);M('tortilla',4);M('longaniza',9,3);` },
-  pico2: { dia: 10, mej: TODO, s: 2.7, ritmo: .13, pre: `C([['suadero',3,T]],.4,4);C([['campechano',2,T]],.5,0);C([['tripa',1,T]],.6,9);for(let i=0;i<3;i++)B('taco',['suadero'],['cebolla','cilantro']);B('taco',['suadero'],[]);B('taco',['suadero'],[]);M('longaniza',9,2);M('tortilla',4);M('tripa',12,3);M('suadero',9,3);M('longaniza',2,3);`, luego: `j.avisa('pico',{si:true});` },
+  pico2: { dia: 10, mej: TODO, s: 2.7, ritmo: .13, pre: `C([['suadero',3,T]],.4,4);C([['campechano',2,T]],.5,0);C([['tripa',1,T]],.6,9);for(let i=0;i<3;i++)B('taco',['suadero'],['cebolla','cilantro']);B('taco',['suadero'],[]);B('taco',['suadero'],[]);M('longaniza',9,2);M('tortilla',4);M('tripa',12,3);M('suadero',9,3);M('longaniza',2,3);`, luego: `j.avisa('evento',{k:'pico',fase:'empieza'});` },
   quesadilla: { dia: 6, mej: { ...NADA, comal: 1 }, s: 3, ritmo: .17, pre: `COCCION.quesadilla.listo=.7;C([['quesaLonga',2,['roja']]],.7,1);C([['suadero',2,T]],.8,3);M('tortilla',5);M('tortilla',5);M('longaniza',9,3);` },
   gordita: { dia: 7, mej: { ...NADA, comal: 1 }, s: 3, ritmo: .19, pre: `C([['gordita',2,T]],.7,7);C([['pastor',1,T]],.8,6);M('gordita',8);M('gordita',8);M('chicharron',9,3);` },
-  pico: { dia: 10, mej: TODO, s: 2.7, ritmo: .14, pre: `C([['suadero',3,T],['tripa',1,T]],.7,4);C([['pastor',3,T]],.5,8);C([['quesaPastor',1,[]],['longaniza',2,T]],.35,9);for(const k of ['tortilla','tortilla','tortilla','tortilla'])M(k,5);M('suadero',9,3);M('tripa',12,3);M('longaniza',9,3);`, luego: `j.avisa('pico',{si:true});` },
+  pico: { dia: 10, mej: TODO, s: 2.7, ritmo: .14, pre: `C([['suadero',3,T],['tripa',1,T]],.7,4);C([['pastor',3,T]],.5,8);C([['quesaPastor',1,[]],['longaniza',2,T]],.35,9);for(const k of ['tortilla','tortilla','tortilla','tortilla'])M(k,5);M('suadero',9,3);M('tripa',12,3);M('longaniza',9,3);`, luego: `j.avisa('evento',{k:'pico',fase:'empieza'});` },
   quema: { dia: 9, mej: { ...NADA, comal: 1 }, s: 2.8, ritmo: 99, pre: `C([['tripa',2,T]],.26,2);C([['suadero',2,T]],.24,5);C([['pastor',2,T]],.22,8);M('tortilla',COCCION.tortilla.listo+COCCION.tortilla.ventana*j.fVentana-1.1);M('gordita',COCCION.gordita.listo+COCCION.gordita.ventana*j.fVentana-1.5);M('suadero',COCCION.suadero.listo+COCCION.suadero.ventana*j.fVentana-1.9,3);M('quesadilla',COCCION.quesadilla.listo+COCCION.quesadilla.ventana*j.fVentana-1.3);` },
   tienda: { dia: 10, mej: { comal: 1, trompo: 1, recipientes: 1, deco: ['papel'] }, s: 2.7, tienda: 1 },
   gana: { dia: 10, mej: TODO, s: 2.7, gana: 1 },
@@ -20,7 +20,7 @@ async function toma(b, n, t) {
   const dir = `${SAL}/${n}`; fs.mkdirSync(dir, { recursive: true });
   const p = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 }); p.on('pageerror', e => console.log(n, 'ERR', e.message));
   await p.clock.install({ time: 1e12 });
-  await p.addInitScript(([d, m]) => { localStorage.setItem('sale-con-todo.v1', JSON.stringify({ dia: d, dinero: 2650, mejoras: m, estrellas: { 1: 3 }, tutorial: true, vE: 0, vM: 0 })); let s = 5; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }, [t.dia, t.mej]);
+  await p.addInitScript(([d, m]) => { localStorage.setItem('sale-con-todo.v1', JSON.stringify({ dia: d, dinero: 2650, mejoras: m, estrellas: { 1: 3 }, tutorial: true, robo: false, vE: 0, vM: 0 })); let s = 5; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }, [t.dia, t.mej]);
   await p.goto('file://' + RAIZ + '/index.html'); await p.evaluate(() => document.fonts.ready); await p.clock.pauseAt(1e12 + 6e4);
   await p.clock.runFor(200);
   if (t.tienda) { await p.evaluate(() => document.querySelector('.tres [data-b=tienda]').click()); await p.clock.runFor(400); }

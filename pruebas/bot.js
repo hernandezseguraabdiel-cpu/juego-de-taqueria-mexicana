@@ -4,7 +4,18 @@ const { Jornada, firma } = require('../js/motor.js');
 const RITMO = +process.argv[2] || .8;
 let semilla = 7; const azar = () => { semilla = (semilla * 1664525 + 1013904223) % 4294967296; return semilla / 4294967296; };
 
+function poder(j) {
+  const puede = k => j.poderes.includes(k) && j.estadoPoder(k) === 'listo', cs = j.clientes.filter(Boolean);
+  if (puede('jefe') && cs.some(c => c.p < c.max * .35)) return j.usarPoder('jefe');
+  if (puede('manos') && j.tabla.filter(x => x && x.base === 'taco' && !x.tops.length).length) return j.usarPoder('manos');
+  if (puede('turbo') && cs.length > 1) return j.usarPoder('turbo');
+  if (puede('salsa') && cs.length > 1) return j.usarPoder('salsa');
+  if (puede('pastor') && j.trompo < 1) return j.usarPoder('pastor');
+  if (puede('paro') && Object.keys(j.stock).some(k => j.stock[k] <= j.cap[k] * .4)) return j.usarPoder('paro');
+}
 function accion(j) {
+  if (j.robo) { if (j.robo.fase === 'explica') j.roboListo(); else if (j.robo.fase === 'juego' && j.robo.pos > .5) j.roboAlerta(); if (j.bloqueado()) return; }
+  if (poder(j)) return;
   const est = x => j.estadoComal(x);
   let i = j.comal.findIndex(x => x && est(x) === 'quemado'); if (i >= 0) return j.tocarComal(i);
   if (j.finito && Object.keys(j.stock).some(k => j.stock[k] <= j.cap[k] * .3 && !(k in j.pend))) return j.reponer();
@@ -50,17 +61,19 @@ function accion(j) {
 }
 if (require.main === module) {
   console.log('Ritmo', RITMO, 's por acción');
-  for (const [nom, mej] of [['sin mejoras', {}], ['todo mejorado', { comal: 2, trompo: 2, recipientes: 2, deco: Object.keys(DECO) }]]) {
-    console.log('\n' + nom + '\ndía  gana%  perdidos  venta/meta  neto  dura(s)  quemados');
-    for (let d = 1; d <= 14; d++) {
-      const N = 60, s = { g: 0, p: 0, r: 0, n: 0, t: 0, q: 0 };
+  const todo = { comal: 2, trompo: 2, recipientes: 2, caja: 2, deco: Object.keys(DECO) }, T = d => Object.keys(PODERES).filter(k => PODERES[k].dia <= d);
+  const EQ = { 'primeros 3': d => T(d).slice(0, 3), 'últimos 3': d => T(d).slice(-3) };
+  for (const [nom, mej, eq] of [['sin mejoras ni poderes', {}, () => []], ...Object.keys(EQ).map(k => ['sin mejoras, ' + k + ' poderes', {}, EQ[k]]), ['todo mejorado con poderes', todo, EQ['últimos 3']]]) {
+    console.log('\n' + nom + '\ndía  gana%  perdidos  venta/meta  neto  dura(s)  quemados  poderes  robos');
+    for (let d = +process.argv[3] || 1; d <= (+process.argv[4] || 14); d++) { // argumentos: ritmo, primer día, último día
+      const N = 60, s = { g: 0, p: 0, r: 0, n: 0, t: 0, q: 0, u: 0, w: 0 };
       for (let k = 0; k < N; k++) {
-        const j = new Jornada(d, mej, () => {}, azar); let a = 0;
+        const j = new Jornada(d, mej, () => {}, azar, { poderes: eq(d), robo: true }); let a = 0;
         while (!j.fin && j.t < 1500) { j.tic(.05); if ((a += .05) >= RITMO) { a = 0; accion(j); } }
         if (!j.fin) throw Error('jornada sin fin, día ' + d);
-        s.g += j.fin.gano; s.p += j.perdidos; s.r += j.ventas / j.meta; s.n += j.fin.premio; s.t += j.t; s.q += j.quemados;
+        s.g += j.fin.gano; s.p += j.perdidos; s.r += j.ventas / j.meta; s.n += j.fin.premio; s.t += j.t; s.q += j.quemados; s.u += Object.values(j.usos).reduce((a, b) => a + b, 0); s.w += j.robado > 0;
       }
-      console.log(String(d).padStart(3), String(Math.round(s.g / N * 100)).padStart(5), (s.p / N).toFixed(1).padStart(8), (s.r / N).toFixed(2).padStart(10), String(Math.round(s.n / N)).padStart(8), String(Math.round(s.t / N)).padStart(7), (s.q / N).toFixed(1).padStart(8));
+      console.log(String(d).padStart(3), String(Math.round(s.g / N * 100)).padStart(5), (s.p / N).toFixed(1).padStart(8), (s.r / N).toFixed(2).padStart(10), String(Math.round(s.n / N)).padStart(8), String(Math.round(s.t / N)).padStart(7), (s.q / N).toFixed(1).padStart(8), (s.u / N).toFixed(1).padStart(8), (s.w / N).toFixed(2).padStart(7));
     }
   }
 }

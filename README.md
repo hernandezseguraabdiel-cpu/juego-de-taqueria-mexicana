@@ -20,13 +20,31 @@ Todo se puede **tocar** o **arrastrar**.
 4. Agrega los complementos. “Con todo” son todos los que hay en la barra.
 5. Toca **Entregar**. Para corregir: Deshacer, volver a tocar un complemento para quitarlo, o Tirar.
 
+## Poderes de taquero
+
+Se desbloquean del día 2 al 7. Eliges tres antes de cada jornada. La barra del chile sube con cada pedido correcto y más con combos. Solo hay un poder activo a la vez, cada uno tiene recarga y sirve hasta tres veces por jornada.
+
+| Poder | Día | Efecto |
+|---|---|---|
+| ¡Tortilla turbo! | 2 | 10 s: tortillas al doble de velocidad y dos complementos por toque |
+| ¡Ahorita sale, jefe! | 3 | Todos recuperan 35% de su paciencia, sin pasar del máximo |
+| El pastor legendario | 4 | 8 s: porciones de pastor sin espera |
+| Salsa de la buena | 5 | 15 s: 60% más propina en pedidos correctos |
+| Paro de la banda | 6 | 12 s: un ayudante repone los ingredientes, que se cobran igual |
+| Manos de taquero | 7 | Arma solos los siguientes tres tacos si hay ingredientes listos |
+
+## Eventos
+
+- **Del barrio:** Salió el Metro (día 3), El cliente de siempre (4), Pedido de la oficina (5), Hora pico (6), Hora de la cena (7) y Se soltó la lluvia (8). Se anuncian antes de empezar y nunca hay dos activos.
+- **Ya te la sabes, carnal:** desde el día 3, máximo una vez por jornada. Si fallas, el Mapache se lleva hasta 10% de lo ganado ese día (6% o 3% con la caja de seguridad). Se apaga en Ajustes, Accesibilidad.
+
 ## Qué hay en cada archivo
 
 Para itch.io, sube ese mismo archivo con el nombre `index.html`.
 
 | Archivo | Contenido |
 |---|---|
-| `js/datos.js` | Balance: precios, tiempos, días, mejoras. Empieza aquí para ajustar la dificultad. |
+| `js/datos.js` | Balance: precios, tiempos, días, mejoras, poderes (`PODERES`) y eventos (`EVENTOS`, `ROBO`). Empieza aquí para ajustar la dificultad. |
 | `js/motor.js` | Reglas de la jornada, sin interfaz. |
 | `js/dibujos.js` | Todos los gráficos SVG. |
 | `js/sonido.js` | Mezcla de música y efectos. |
@@ -37,8 +55,8 @@ Para itch.io, sube ese mismo archivo con el nombre `index.html`.
 
 ## Pruebas (requieren Node)
 
-- `node pruebas/reglas.js` revisa recetas, correcciones, cobro, quemado y derrota.
-- `node pruebas/bot.js 1.2` juega 60 jornadas por día a 1.2 s por acción y muestra qué tan difícil es cada una.
+- `node pruebas/reglas.js` revisa recetas, correcciones, cobro, quemado, derrota, poderes, robo y eventos.
+- `node pruebas/bot.js 1.2` juega 60 jornadas por día a 1.2 s por acción y muestra qué tan difícil es cada una, con y sin poderes. Agrega primer y último día para revisar solo una parte: `node pruebas/bot.js 1.2 7 10`.
 
 ## Tráiler
 

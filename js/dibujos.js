@@ -76,6 +76,39 @@ const ICONO = {
   si: () => svg(`<circle cx="32" cy="32" r="28" fill="#2f9e3a" stroke="${INK}" stroke-width="4"/><path d="M18 33l10 10 19-21" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
   mal: () => svg(`<circle cx="32" cy="32" r="28" fill="#c3121f" stroke="${INK}" stroke-width="4"/><path d="M21 21l22 22M43 21L21 43" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`),
 };
+// Poderes, eventos y caja de seguridad
+const TR = (d, c, w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const FI = (d, f, w = 3) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+Object.assign(ICONO, {
+  chile: () => svg(FI('M20 16q16 0 26 14 9 13 12 28Q34 60 20 44 10 32 12 20z', '#e2342f') + `<path d="M20 24q4 14 16 22" stroke="#ff9a8a" stroke-width="4" fill="none" stroke-linecap="round"/>` + FI('M10 21q2-9 13-8 5 4 1 10-8 5-14-2z', '#35a83f') + TR('M15 12Q12 6 6 6', '#35a83f', 3.5)),
+  p_turbo: () => svg(TR('M3 22h14M2 34h10M5 46h13', '#ffd91a') + `<g transform="translate(15 8) scale(.76)">${TORTILLA}</g>` + FI('M44 16L31 34h9l-5 15 15-20h-9z', '#ffd91a')),
+  p_jefe: () => svg(FI('M5 8h54v36H31L18 58V44H5z', '#fff6e0') + `<circle cx="32" cy="26" r="13" fill="#17a398" stroke="${INK}" stroke-width="3"/><path d="M32 18v8l6 4" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  p_pastor: () => svg(`<g transform="translate(10 14) scale(.37)">${dibujaTrompo(1)}</g>` + FI('M16 17L13 3l10 6 9-8 9 8 10-6-3 14z', '#ffd91a')),
+  p_salsa: () => svg(FI('M6 30h52q0 22-16 25l3 6H19l3-6Q6 52 6 30z', '#6d6a80') + `<ellipse cx="32" cy="30" rx="26" ry="9" fill="#d8232f" stroke="${INK}" stroke-width="3"/><path d="M18 29q8-4 16-2" stroke="#ff9a8a" stroke-width="3" fill="none" stroke-linecap="round"/>` + TR('M40 28L55 7', '#aeb4c6', 6) + `<text x="17" y="19" font-family="Lilita,Impact" font-size="20" fill="#ffd91a" stroke="${INK}" stroke-width="4" paint-order="stroke">$</text>`),
+  p_paro: () => svg(FI('M8 60q0-22 24-22t24 22z', '#17a398') + `<circle cx="32" cy="25" r="14" fill="#c07a48" stroke="${INK}" stroke-width="3"/>` + FI('M17 22q2-16 15-16t15 16l12 2q-2 5-12 4H17z', '#2f6fe0') + `<path d="M27 30q5 5 10 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="27" cy="26" r="2" fill="${INK}"/><circle cx="37" cy="26" r="2" fill="${INK}"/>` + FI('M16 46h32v14H16z', '#d9964a') + `<path d="M16 53h32" stroke="${INK}" stroke-width="2.4"/>`),
+  p_manos: () => svg(`<g transform="translate(14 1) scale(.56)">${TORTILLA}${RELLENO.suadero(19, 14, 31)}</g>` + FI('M4 40q3-6 8-1l8 6V32q0-5 4-5t4 5v18q0 10-10 10Q8 58 4 40z', '#f2b07c') + FI('M60 40q-3-6-8-1l-8 6V32q0-5-4-5t-4 5v18q0 10 10 10 10-2 14-20z', '#f2b07c')),
+  e_metro: () => svg(FI('M12 14q0-9 20-9t20 9v34q0 6-6 6H18q-6 0-6-6z', '#ff8a1c') + FI('M17 16h30v16H17z', '#bfe6ff') + `<path d="M32 16v16" stroke="${INK}" stroke-width="3"/><circle cx="21" cy="43" r="4" fill="#ffe98a" stroke="${INK}" stroke-width="2.4"/><circle cx="43" cy="43" r="4" fill="#ffe98a" stroke="${INK}" stroke-width="2.4"/>` + TR('M20 57l-6 5M44 57l6 5', '#c6cdd8', 3)),
+  e_lluvia: () => svg(FI('M16 38Q4 37 5 27t12-9Q22 5 35 7t14 13q11 0 11 10t-12 8z', '#c9d3ee') + TR('M18 46l-4 10M32 46l-4 12M46 46l-4 10', '#5fb4ff', 4)),
+  e_oficina: () => svg(FI('M22 18V9h20v9', 'none', 4) + FI('M5 18h54v38H5z', '#9a5a2a') + FI('M5 18h54v17q-27 9-54 0z', '#b9743a') + FI('M27 33h10v9H27z', '#ffd91a')),
+  e_siempre: () => svg(`<ellipse cx="32" cy="30" rx="30" ry="9" fill="#e9bf6b" stroke="${INK}" stroke-width="3"/>` + FI('M18 28Q19 8 32 8t14 20q-14 6-28 0z', '#f7dc98') + FI('M32 59Q12 47 18 38q7-6 14 3 7-9 14-3 6 9-14 21z', '#e2342f')),
+  e_cena: () => svg(FI('M40 4Q22 8 22 25t20 20q8 0 13-4-6 17-24 17Q8 57 7 33 8 8 40 4z', '#ffe98a') + `<g transform="translate(28 24) scale(.55)">${TORTILLA}${RELLENO.pastor(19, 14, 31)}</g>`),
+  e_pico: () => ICONO.pico(),
+  caja: () => svg(FI('M6 8h52v46H6z', '#7d8aa5') + FI('M12 14h40v34H12z', '#aeb9d0') + `<circle cx="33" cy="31" r="10" fill="#e7ecf6" stroke="${INK}" stroke-width="3"/><path d="M33 21v20M23 31h20" stroke="${INK}" stroke-width="2.6"/><circle cx="33" cy="31" r="3.5" fill="#ffd91a" stroke="${INK}" stroke-width="2"/>` + FI('M10 54h9v6h-9zM45 54h9v6h-9z', '#59627a')),
+});
+// El Mapache: ladrón de caricatura, con antifaz de nacimiento
+function mapache(animo = 'listo') {
+  const G = '#8d8aa3', C = '#c9c7d8', O = '#2b2540';
+  const ojo = animo === 'susto' ? x => `<circle cx="${x}" cy="60" r="10" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="${x}" cy="60" r="2.8" fill="${INK}"/>`
+    : x => `<path d="M${x - 9} 57q9-5 18 0 0 11-9 11t-9-11z" fill="#fff" stroke="${INK}" stroke-width="2.4"/><circle cx="${x - 2}" cy="62" r="3.6" fill="${INK}"/>`;
+  return svg(`<g class="cola">${FI('M100 132q34-6 26-40-4-14-16-8 8 22-20 34z', G)}<path d="M126 104l-13 5M124 90l-13 7M118 122l-10-7" stroke="${O}" stroke-width="7"/></g>` +
+    FI('M22 142q-2-40 24-44h30q26 4 24 44z', '#2f6fe0') + `<path d="M24 114h73M22 128h78" stroke="#fff6e0" stroke-width="6"/>` + FI('M46 98q15 14 30 0l4 6q-19 18-38 0z', '#1f4fa8') +
+    `<g class="cab">` + FI('M24 44Q14 18 30 18q12 2 16 14zM98 44q10-26-6-26-12 2-16 14z', G) + FI('M28 38q-4-12 4-12 6 2 8 8zM94 38q4-12-4-12-6 2-8 8z', '#f2a0b0', 2) +
+    FI('M61 26q38 0 42 32-2 38-42 42-40-4-42-42 4-32 42-32z', C) + FI('M61 30q-14 0-22 6l22 16 22-16q-8-6-22-6z', G, 0) +
+    FI('M61 58Q48 44 24 50q-6 18 10 24 18 4 27-10 9 14 27 10 16-6 10-24-24-6-37 8z', O) + ojo(43) + ojo(79) +
+    FI('M54 72q7-5 14 0-1 7-7 7t-7-7z', INK, 1) + (animo === 'susto' ? FI('M54 86q7-6 14 0-1 9-7 9t-7-9z', '#8d1322', 2.4) : `<path d="M46 84q14 10 32-3" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>${FI('M66 87l4-1 0 5z', '#fff', 1.4)}`) +
+    `<path d="M22 78l-14-3M22 84l-13 4M100 78l14-3M100 84l13 4" stroke="${INK}" stroke-width="2"/>` +
+    FI('M26 38Q30 8 61 8t35 30q-35-14-70 0z', '#d8232f') + FI('M24 40q37-16 74 0l1 7q-38-15-76 0z', '#8d1322') + `<circle cx="61" cy="7" r="6" fill="#fff6e0" stroke="${INK}" stroke-width="2.6"/></g>`, '0 -2 132 146', 'mapache');
+}
 for (const k of CARNES) ICONO[k] = () => svg(TAZON(RELLENO[k](21, 9, 26)));
 for (const k in MENU) if (!ICONO[k] || k === 'gordita') { const o = ICONO[k]; ICONO['m_' + k] = () => dibujaPlato(k, k === 'gordita' ? ['cebolla', 'verde'] : k.startsWith('quesa') ? [] : ['cebolla', 'cilantro']); if (!o) ICONO[k] = ICONO['m_' + k]; }
 ICONO.quesadilla = ICONO.m_quesadilla;

@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id), pesos = n => '$' + Math.round(n).toLocaleString('es-MX');
 const CLAVE = 'sale-con-todo.v1';
-const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, deco: [] }, estrellas: {}, tutorial: false, vE: .8, vM: .7 });
+const nuevo = () => ({ dia: 1, dinero: 0, mejoras: { comal: 0, trompo: 0, recipientes: 0, caja: 0, deco: [] }, estrellas: {}, tutorial: false, poderes: [], vistos: [], robo: true, vE: .8, vM: .7 });
 let P = nuevo();
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) P = { ...P, ...g, mejoras: { ...P.mejoras, ...g.mejoras } }; if (g && g.efectos === false) P.vE = 0; if (g && g.musica === false) P.vM = 0; delete P.efectos; delete P.musica; } catch (e) { /* sin almacenamiento: se juega igual */ }
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) { /* nada */ } };
@@ -38,19 +38,45 @@ function jornadas() {
   const n = Math.max(DIAS.length, P.dia);
   hoja(`<h2>Jornadas</h2><p>Llevas ${Object.values(P.estrellas).reduce((a, b) => a + b, 0)} estrellas. Repite un día para mejorar tu marca.</p><div class="dias">` + Array.from({ length: n }, (_, i) => i + 1).map(d => `<button data-b="irDia:${d}" class="${d === diaSel ? 'on' : ''}" ${d > P.dia ? 'disabled' : ''} aria-label="Día ${d}: ${configDia(d).titulo}">${d > P.dia ? ICONO.candado() : `<b>${d}</b>${estrellitas(P.estrellas[d] || 0)}`}</button>`).join('') + `</div><div class="acc">${boton('inicio', 'Volver')}</div>`);
 }
+// Poderes ya desbloqueados. Los nuevos se equipan solos mientras haya lugar.
+const misPoderes = () => Object.keys(PODERES).filter(k => PODERES[k].dia <= P.dia);
+let estrena = [];
+function equipa(k) {
+  if (P.poderes.includes(k)) P.poderes = P.poderes.filter(x => x !== k);
+  else if (P.poderes.length < MAX_EQUIPADOS) P.poderes.push(k);
+  else { Sonido.toca('no'); const m = $('eqMsg'); m.textContent = `Solo caben ${MAX_EQUIPADOS}. Quita uno para cambiarlo.`; m.className = 'ojo'; return; }
+  guarda(); const y = $('hoja').scrollTop; hojaDia(); $('hoja').scrollTop = y;
+}
+const noSirve = k => k === 'paro' && !siguiente.finito ? 'Hoy no hace falta' : k === 'pastor' && !siguiente.abiertos.includes('pastor') ? 'Hoy no hay trompo' : '';
+function hojaPoderes() {
+  const mios = misPoderes(); if (!mios.length || diaSel < 2) return '';
+  const sig = Object.values(PODERES).find(p => p.dia > P.dia);
+  return `<h3 class="tit">Tus poderes: ${P.poderes.length} de ${MAX_EQUIPADOS}</h3><p id="eqMsg">${mios.length > MAX_EQUIPADOS ? 'Elige los tres que más te sirvan hoy.' : 'Se cargan con pedidos correctos y seguidos.'}</p><div class="eqs">${mios.map(k => { const p = PODERES[k], on = P.poderes.includes(k); return `<button data-b="equipa:${k}" class="eq ${on ? 'on' : ''}" aria-pressed="${on}">${ICONO['p_' + k]()}<span><b>${p.n}</b>${estrena.includes(k) ? '<em>¡Nuevo!</em>' : ''}<small>${p.e}</small><small class="dur">${p.usos ? `${p.usos} tacos, hasta ${p.dura} s` : p.dura ? `Dura ${p.dura} s` : 'Al instante'} · Recarga ${p.recarga} s</small>${noSirve(k) ? `<small class="nosirve">${noSirve(k)}</small>` : ''}</span><i>${on ? ICONO.si() : ''}</i></button>`; }).join('')}</div>${sig ? `<p class="sig">Siguiente poder: ${sig.n}, en el día ${sig.dia}.</p>` : ''}`;
+}
+function hojaEventos() {
+  if (!siguiente.plan || !siguiente.plan.length) return '';
+  return `<h3 class="tit">Se espera hoy</h3>` + siguiente.plan.map(x => `<div class="evt">${ICONO['e_' + x.k]()}<p><b>${EVENTOS[x.k].n}.</b> ${EVENTOS[x.k].e}</p></div>`).join('');
+}
 function presentar() {
-  const nov = NOVEDADES[diaSel] || [], prueba = new Jornada(diaSel, P.mejoras);
-  j = null; pausado = true; siguiente = prueba; Sonido.atenua(false); if (Sonido.quiere !== 'menu') Sonido.pon('menu');
+  estrena = misPoderes().filter(k => !P.vistos.includes(k));
+  for (const k of estrena) { P.vistos.push(k); if (P.poderes.length < MAX_EQUIPADOS) P.poderes.push(k); }
+  if (estrena.length) guarda();
+  siguiente = new Jornada(diaSel, P.mejoras, undefined, Math.random, { robo: P.robo });
+  hojaDia();
+}
+function hojaDia() {
+  const nov = NOVEDADES[diaSel] || [], prueba = siguiente;
+  j = null; pausado = true; Sonido.atenua(false); if (Sonido.quiere !== 'menu') Sonido.pon('menu');
   hoja(`<h2>Día ${diaSel}: ${prueba.cfg.titulo}</h2><p>Vende <b>${pesos(prueba.meta)}</b> y no dejes que se vayan <b>${prueba.limite} clientes</b>. Hoy llegan ${prueba.total}.</p>` +
-    nov.map(n => `<div class="nov">${(ICONO['m_' + n.i] || ICONO[n.i])()}<div><h3>${n.t}</h3><ol class="${n.p.length < 2 ? 'u' : ''}">${n.p.map(x => `<li>${x}</li>`).join('')}</ol></div></div>`).join('') +
-    `<div class="acc">${boton('empezar', '¡A darle!', 1)}${boton('inicio', 'Volver')}</div>`);
+    nov.map(n => `<div class="nov">${(ICONO['m_' + n.i] || ICONO[n.i])()}<div><h3>${n.t}</h3><ol class="${n.p.length < 2 ? 'u' : ''}">${n.p.map(x => `<li>${x}</li>`).join('')}</ol></div></div>`).join('') + hojaEventos() + hojaPoderes() +
+    `<div class="acc fija">${boton('empezar', '¡A darle!', 1)}${boton('inicio', 'Volver')}</div>`);
 }
 let siguiente = null;
 function empezar() { telon(abrePuesto); }
 function abrePuesto() {
-  if (!siguiente) return; j = siguiente; siguiente = null; j.avisa = suceso; cierra(); pantalla('juego');
+  if (!siguiente) return; j = siguiente; siguiente = null; j.avisa = suceso; j.poderes = diaSel < 2 ? [] : P.poderes.filter(k => PODERES[k].dia <= P.dia).slice(0, MAX_EQUIPADOS); cierra(); pantalla('juego');
   $('calle').innerHTML = `<svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${fondoJuego(P.mejoras.deco)}</svg><svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${frenteJuego(P.mejoras.deco)}</svg>`;
-  $('fx').innerHTML = ''; $('aviso').className = ''; $('escena').classList.remove('pico');
+  $('fx').innerHTML = ''; $('aviso').className = ''; $('cartel').className = ''; $('chip').className = ''; $('robo').className = ''; $('robo').innerHTML = ''; $('escena').className = ''; delete $('juego').dataset.poder;
   arma(); pausado = false; guia = null; $('globo').classList.remove('ve');
   if (diaSel === 1 && !P.tutorial) iniciaGuia();
   Sonido.pon('partida'); sucio = true; const [x, y] = centro($('escena')); if (!guia) brota('dia', x, y, `Día ${j.dia}<small>¡A darle!</small>`, 1500);
@@ -66,7 +92,7 @@ function hojaPausa() {
 const volumenes = () => [['vM', 'Música'], ['vE', 'Efectos']].map(([k, t]) => `<label class="vol"><span>${t}</span><input type="range" id="${k}" min="0" max="1" step=".05" value="${P[k]}"></label>`).join('');
 $('hoja').addEventListener('input', e => { const k = e.target.id; if (k !== 'vM' && k !== 'vE') return; P[k] = +e.target.value; Sonido.musica = P.vM; Sonido.efectos = P.vE; Sonido.volumen(); guarda(); });
 $('hoja').addEventListener('change', e => { if (e.target.id === 'vE') Sonido.toca('cobro'); });
-function ajustes() { hoja(`<h2>Ajustes</h2>${volumenes()}<div class="acc">${boton('inicio', 'Listo', 1)}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
+function ajustes() { hoja(`<h2>Ajustes</h2>${volumenes()}<h3 class="tit">Accesibilidad</h3><button class="interr ${P.robo ? 'on' : ''}" data-b="apagaRobo" role="switch" aria-checked="${P.robo}"><span><b>Evento “Ya te la sabes, carnal”</b><small>Pide tocar un botón en el momento justo. Si lo apagas, el Mapache nunca aparece.</small></span><i></i></button><div class="acc">${boton('inicio', 'Listo', 1)}${boton('repiteTutorial', 'Repetir el tutorial')}${boton('borrar', 'Borrar mi progreso')}</div><p class="cred">Música original con instrumentos FluidR3 de Frank Wen (licencia MIT).</p>`); }
 function seguir() { cierra(); pausado = false; previo = 0; Sonido.atenua(false); }
 
 function resultados(f) {
@@ -85,14 +111,14 @@ function resultados(f) {
   <div class="cond">${ICONO[okV ? 'si' : 'mal']()}<span>Meta de ventas</span><b>${pesos(j.ventas)} de ${pesos(j.meta)}</b></div>
   <div class="cond">${ICONO[okC ? 'si' : 'mal']()}<span>Clientes perdidos</span><b>${j.perdidos} (límite ${j.limite})</b></div>
   ${f.gano && f.estrellas < 3 ? `<p style="font-size:15px">Para más estrellas: ${[j.perdidos ? 'que no se vaya nadie' : '', j.errores || j.quemados > 2 ? 'sin entregas equivocadas y máximo dos quemados' : ''].filter(Boolean).join('; ')}.</p>` : ''}
-  <div class="cta"><div><span>Ventas</span><span>${pesos(j.ventas)}</span></div><div><span>Propinas</span><span>${pesos(j.propinas)}</span></div>${j.gastos ? `<div><span>Ingredientes repuestos</span><span>−${pesos(j.gastos)}</span></div>` : ''}${f.gano ? '' : `<div><span>Jornada sin meta: te quedas la mitad</span><span>−${pesos(f.neto - f.premio)}</span></div>`}<div class="tot"><span>Ganaste</span><span>${pesos(f.premio)}</span></div></div>
+  <div class="cta"><div><span>Ventas</span><span>${pesos(j.ventas)}</span></div><div><span>Propinas</span><span>${pesos(j.propinas)}</span></div>${j.gastos ? `<div><span>Ingredientes repuestos</span><span>−${pesos(j.gastos)}</span></div>` : ''}${j.robado ? `<div><span>Se lo llevó el Mapache</span><span>−${pesos(j.robado)}</span></div>` : ''}${f.gano ? '' : `<div><span>Jornada sin meta: te quedas la mitad</span><span>−${pesos(f.neto - f.premio)}</span></div>`}<div class="tot"><span>Ganaste</span><span>${pesos(f.premio)}</span></div></div>
   <div class="acc">${f.gano ? boton('jugar', 'Siguiente día', 1) : boton('jugar', 'Intentar de nuevo', 1)}${boton('tienda', 'Mejorar el puesto')}${boton('inicio', 'Inicio')}</div>`);
 }
 
 function tienda() {
   const abierto = d => P.dia >= d;
   const m = Object.entries(MEJORAS).map(([k, x]) => {
-    const n = P.mejoras[k], pr = x.precios[n], ico = k === 'trompo' ? svg(dibujaTrompo(n), '0 0 120 140') : k === 'comal' ? svg(`<ellipse cx="32" cy="38" rx="30" ry="18" fill="#7e8b8e"/><ellipse cx="32" cy="35" rx="30" ry="18" fill="#3a4144"/><g transform="translate(6 16) scale(.4)">${TORTILLA}</g><g transform="translate(31 20) scale(.45 .4)">${RELLENO.suadero(22, 16, 32)}</g>`) : ICONO.cebolla();
+    const n = P.mejoras[k], pr = x.precios[n], ico = k === 'trompo' ? svg(dibujaTrompo(n), '0 0 120 140') : k === 'comal' ? svg(`<ellipse cx="32" cy="38" rx="30" ry="18" fill="#7e8b8e"/><ellipse cx="32" cy="35" rx="30" ry="18" fill="#3a4144"/><g transform="translate(6 16) scale(.4)">${TORTILLA}</g><g transform="translate(31 20) scale(.45 .4)">${RELLENO.suadero(22, 16, 32)}</g>`) : k === 'caja' ? ICONO.caja() : ICONO.cebolla();
     return `<div class="mej">${ico}<div><h3>${x.n}</h3><p>${pr ? (n ? '' : 'Ahora: ' + x.efecto[n] + '. ') + 'Mejora a: ' + x.efecto[n + 1] : x.efecto[n]}.</p><div class="niv">${x.precios.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>${!pr ? '<button disabled>Al máximo</button>' : !abierto(x.dia) ? `<button disabled>Desde el día ${x.dia}</button>` : `<button data-b="compra:${k}" ${P.dinero < pr ? 'disabled' : ''}>${pesos(pr)}</button>`}</div>`;
   }).join('');
   const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Chango,Impact" font-size="15" fill="#ffe16b">24 h</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
@@ -117,7 +143,9 @@ function ayuda() {
   ${P.dia >= 7 ? f(dibujaPlato('gordita'), 'Gorditas', 'Calienta, pásala a la tabla, tócala para abrirla y rellénala.') : ''}
   ${f(ICONO.mal(), 'Si te equivocas', 'Usa Deshacer, toca otra vez un complemento para quitarlo, o tira el platillo. Una entrega equivocada baja la paciencia y la propina.')}
   ${f(ICONO.pesos(), 'Propinas', 'Suben si entregas rápido, sin errores y en racha.')}
-  <div class="acc">${boton(j ? 'pausaHoja' : 'inicio', 'Volver', 1)}</div>`);
+  ${P.dia >= 2 ? `<h3 class="tit">Poderes de taquero</h3><p>La barra del chile se carga con cada pedido correcto, y más si vas en racha. Llevas tres por jornada, se usa uno a la vez y cada uno sirve hasta ${MAX_USOS} veces al día.</p>` + misPoderes().map(k => f(ICONO['p_' + k](), PODERES[k].n, PODERES[k].e)).join('') : ''}
+  ${P.dia >= 3 ? '<h3 class="tit">Eventos del barrio</h3>' + Object.entries(EVENTOS).filter(([, e]) => e.dia <= P.dia).map(([k, e]) => f(ICONO['e_' + k](), e.n, e.e)).join('') + f(mapache(), 'Ya te la sabes, carnal', 'A veces se aparece el Mapache. Toca ¡Alerta! cuando la flecha pase por lo verde. Si fallas, se lleva como máximo 10% de lo ganado en el día, nunca tus ahorros.') : ''}
+  <div class="acc fija">${boton(j ? 'pausaHoja' : 'inicio', 'Volver', 1)}</div>`);
 }
 
 // ---------- Construcción y dibujo de la partida ----------
@@ -129,6 +157,8 @@ function arma() {
   const b = k => `<button data-a="insumo:${k}" id="in-${k}" aria-label="${NOMBRE[k]}">${ICONO[k]()}${j.finito ? '<span class="st"><u></u></span>' : ''}<small>${k === 'longaniza' ? 'Longa' : k === 'chicharron' ? 'Prensado' : k === 'verde' ? 'Verde' : k === 'roja' ? 'Roja' : NOMBRE[k]}</small></button>`;
   $('crudos').innerHTML = ['tortilla', 'gordita', 'queso', ...CARNES].filter(k => j.abiertos.includes(k)).map(b).join('');
   $('tops').innerHTML = j.tops.map(b).join('') + (j.finito ? `<button data-a="reponer" id="reponer" class="chalan">${ICONO.chalan()}<small>Reponer</small></button>` : '');
+  const pd = $('poderes'); pd.className = j.poderes.length ? 've' : '';
+  pd.innerHTML = !j.poderes.length ? '' : `<div id="carga" role="img" aria-label="Carga de poderes">${ICONO.chile()}<i><u></u></i><b></b></div>` + j.poderes.map(k => `<button class="pod" data-a="poder:${k}" id="pod-${k}" aria-label="${PODERES[k].n} ${PODERES[k].e}">${ICONO['p_' + k]()}<span><b>${PODERES[k].c}</b><small></small></span><i><u></u></i></button>`).join('');
   $('trompo').className = j.abiertos.includes('pastor') ? '' : 'cerrado';
   $('trompo').innerHTML = `<svg viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${dibujaTrompo(P.mejoras.trompo)}</svg><div class="pts" id="pts"></div>`;
 }
@@ -151,7 +181,7 @@ function pinta() {
     const h = cl.children[i], clave = c ? c.id + c.estado : '';
     if (h.dataset.k !== clave) {
       h.dataset.k = clave;
-      h.innerHTML = !c ? '' : `<button class="cli" data-a="cliente:${c.id}" data-z="cliente:${c.id}" aria-label="Pedido: ${c.lineas.map(l => textoLinea(l) + ' ' + textoTops(l.tops, j.tops)).join(', ')}"><div class="nota">${c.lineas.map(l => `<div class="ped"><b>${l.n}</b>${dibujaPlato(l.plato, [])}<span>${modsIcono(l.tops)}</span></div>`).join('')}<div class="pac"><u></u></div></div>${persona(c.cara)}${c.llevar ? `<div class="llevar">${ICONO.bolsa()}<em>${c.estado === 'empacado' ? '¡Lista!' : 'Llevar'}</em></div>` : ''}</button>`;
+      h.innerHTML = !c ? '' : `<button class="cli" data-a="cliente:${c.id}" data-z="cliente:${c.id}" aria-label="Pedido: ${c.lineas.map(l => textoLinea(l) + ' ' + textoTops(l.tops, j.tops)).join(', ')}"><div class="nota">${c.siempre ? `<div class="ped siem"><b>${c.lineas[0].n}</b>${dibujaPlato(c.lineas[0].plato, c.lineas[0].tops)}<span>“Lo de siempre”</span></div>` : c.lineas.map(l => `<div class="ped"><b>${l.n}</b>${dibujaPlato(l.plato, [])}<span>${modsIcono(l.tops)}</span></div>`).join('')}<div class="pac"><u></u></div></div>${persona(c.cara)}${c.llevar ? `<div class="llevar">${ICONO.bolsa()}<em>${c.estado === 'empacado' ? '¡Lista!' : 'Llevar'}</em></div>` : ''}</button>`;
     }
     if (c) h.firstChild.classList.toggle('sel', c.id === j.elegido);
   });
@@ -161,7 +191,7 @@ function pinta() {
   else {
     const emp = c.estado !== 'espera';
     $('cTexto').className = 'n' + c.lineas.length;
-    pon('cTexto', emp ? (c.estado === 'empacando' ? 'Empacando el pedido…' : 'La bolsa está lista. ¡Entrégala!') : c.lineas.map((l, i) => `<p class="${a.hay[i] === l.n ? 'ok' : ''}"><em>${a.hay[i]}/${l.n}</em><span>${corto(textoLinea(l), c.lineas.length)} <span class="mods">${corto(textoTops(l.tops, j.tops), c.lineas.length)}</span></span></p>`).join(''));
+    pon('cTexto', emp ? (c.estado === 'empacando' ? 'Empacando el pedido…' : 'La bolsa está lista. ¡Entrégala!') : c.siempre ? `<p class="${a.hay[0] === c.lineas[0].n ? 'ok' : ''} siem"><em>${a.hay[0]}/${c.lineas[0].n}</em><span>“Lo de siempre, joven”<span class="pista">${[...MENU[c.lineas[0].plato].rell, ...c.lineas[0].tops].map(t => ICONO[t]()).join('')}</span></span></p>` : c.lineas.map((l, i) => `<p class="${a.hay[i] === l.n ? 'ok' : ''}"><em>${a.hay[i]}/${l.n}</em><span>${corto(textoLinea(l), c.lineas.length)} <span class="mods">${corto(textoTops(l.tops, j.tops), c.lineas.length)}</span></span></p>`).join(''));
     bE.className = c.estado === 'empacado' || (!emp && a.completo) ? 'ok' : ''; bE.textContent = c.llevar && !emp ? 'Empacar' : 'Entregar';
   }
   pon('tabla', j.tabla.map(x => !x ? '<div class="pl vac"></div>' : `<button class="pl ${j.sel.has(x.id) ? 'sel' : ''}" data-a="tabla:${x.id}" data-z="plato:${x.id}" aria-pressed="${j.sel.has(x.id)}" aria-label="${x.base}">${dibujaItem(x)}${x.cerrada ? '<span class="haz">Abrir</span>' : x.queso ? '<span class="haz">Doblar</span>' : a && a.usados.has(x.id) ? `<span class="ok">${ICONO.si()}</span>` : ''}</button>`).join(''));
@@ -180,7 +210,18 @@ function pinta() {
     $('reponer').classList.toggle('urge', bajo);
   }
 }
+function pintaPoderes() {
+  if (!j.poderes.length) return;
+  const f = j.carga / CARGA.max, g = $('carga'); g.querySelector('u').style.transform = `scaleX(${f})`; g.querySelector('b').textContent = Math.floor(j.carga);
+  for (const k of j.poderes) {
+    const b = $('pod-' + k), p = PODERES[k], e = j.estadoPoder(k), a = j.poder;
+    const t = e === 'activo' ? (p.usos ? `Quedan ${a.usos}` : `${Math.ceil(a.t)} s`) : e === 'recarga' ? `En ${Math.ceil(j.recarga[k])} s` : e === 'carga' ? `${Math.floor(j.carga)} de ${p.costo}` : e === 'agotado' ? 'Ya no hoy' : e === 'espera' ? 'En fila' : '¡Listo!';
+    if (b.dataset.e !== e) b.dataset.e = e; const s = b.querySelector('small'); if (s.textContent !== t) s.textContent = t;
+    b.querySelector('i u').style.transform = `scaleX(${e === 'activo' ? a.t / p.dura : e === 'recarga' ? 1 - j.recarga[k] / p.recarga : e === 'agotado' ? 0 : Math.min(1, j.carga / p.costo)})`;
+  }
+}
 function pintaBarras() {
+  pintaPoderes(); pintaRobo();
   j.comal.forEach((x, i) => {
     const b = x && $('cm-' + i); if (!b) return; const p = j.progreso(x), c = b.querySelectorAll('.an circle');
     c[1].style.strokeDashoffset = 100 - p.coc * 100; c[2].style.strokeDashoffset = 100 - p.quema * 100;
@@ -192,8 +233,30 @@ function pintaBarras() {
   });
 }
 
+// ---------- “Ya te la sabes, carnal” ----------
+function abreRobo(fase) {
+  const r = $('robo'), x = j.robo;
+  if (fase === 'fin') { r.className = ''; r.innerHTML = ''; Sonido.atenua(false); aviso('¡Seguimos!', 'pico', 1200); return; }
+  r.className = 've ' + fase;
+  if (fase === 'alerta') { Sonido.atenua(true); Sonido.chispas(0); Sonido.toca('ojo'); r.innerHTML = `<div class="cinta">¡Ojo!<small>El puesto queda en pausa</small></div>`; }
+  else if (fase === 'explica') r.innerHTML = `<div class="mapa">${mapache()}<div class="dice">Ya te la sabes, carnal</div></div><div class="caja"><h3>El Mapache quiere tu propina</h3><p>La flecha va y viene. Toca <b>¡Alerta!</b> cuando pase por <b class="v">lo verde</b> y la banda lo espanta.</p><button data-a="roboListo" class="hoja-b pri">¡Va!</button></div>`;
+  else if (fase === 'juego') { const [a, b] = x.zona; r.innerHTML = `<div class="mapa">${mapache()}<div class="dice">Tranqui, nomás ando viendo…</div></div><div class="caja"><div class="medidor"><u style="left:${a * 100}%;width:${(b - a) * 100}%"></u><s id="flecha"></s></div><button data-a="alerta" class="alerta">¡Alerta!</button></div>`; }
+  else if (fase === 'final') {
+    Sonido.toca(x.gano ? 'banda' : 'huye');
+    r.innerHTML = `<div class="mapa ${x.gano ? 'huye' : 'escapa'}">${mapache(x.gano ? 'susto' : 'listo')}<div class="dice">${x.gano ? '¡Ay, nanita! ¡Ya me voy!' : '¡Gracias por la cooperacha!'}</div></div>${x.gano ? `<div class="ruido" aria-hidden="true"><b>¡Clan, clan!</b><b>¡Fiuuu!</b><b>¡Sáquese!</b></div>` : ''}<div class="caja"><h3>${x.gano ? '¡La banda hizo ruido!' : `Se llevó ${pesos(x.perdida)}`}</h3><p>${x.gano ? 'El Mapache salió corriendo. No perdiste ni un peso.' : 'Solo de lo ganado hoy. Tus ahorros y mejoras están a salvo.'}</p></div>`;
+  }
+  else if (fase === 'prep') { Sonido.atenua(false); r.innerHTML = `<div class="prep"><b id="cuenta"></b><span>Prepárate: ya vuelven los pedidos</span></div>`; }
+}
+function pintaRobo() {
+  const x = j.robo; if (!x) return;
+  if (x.fase === 'juego') { const f = $('flecha'); if (f) f.style.left = x.pos * 100 + '%'; }
+  if (x.fase === 'prep') { const n = Math.max(1, Math.ceil(ROBO.prep - x.t)), c = $('cuenta'); if (c && +c.textContent !== n) { c.textContent = n; Sonido.toca('cuenta'); } }
+}
+
 // ---------- Efectos ----------
 let tAviso;
+let tCartel;
+function cartel(k, d) { const c = $('cartel'), e = EVENTOS[k]; c.innerHTML = `${ICONO['e_' + k]()}<div><b>${e.n}</b><span>${d || e.e}</span></div>`; c.className = 've'; clearTimeout(tCartel); tCartel = setTimeout(() => { c.className = ''; }, 4000); }
 function aviso(t, cl = '', ms = 1900) { const a = $('aviso'); a.textContent = t; a.className = 've ' + cl; clearTimeout(tAviso); tAviso = setTimeout(() => { a.className = cl; }, ms); }
 const centro = el => { const r = el.getBoundingClientRect(), o = $('app').getBoundingClientRect(); return [r.left - o.left + r.width / 2, r.top - o.top + r.height / 2]; };
 function brota(cl, x, y, html = '', ms = 1300, vars = '') { const d = document.createElement('div'); d.className = cl; d.style.cssText = `left:${x}px;top:${y}px;${vars}`; d.innerHTML = html; $('fx').append(d); setTimeout(() => d.remove(), ms); return d; }
@@ -211,15 +274,29 @@ function suceso(t, d = {}) {
   else if (t === 'tira' || t === 'raspa') S('tira');
   else if (t === 'quita' || t === 'deshace') { S('tabla'); if (d.k) aviso(`Quitaste: ${NOMBRE[d.k].toLowerCase()}.`); }
   else if (t === 'llega') S('llega');
+  else if (t === 'repone' && d.solo) { S('bolsa'); aviso(`La banda surtió: ${d.lista.map(k => NOMBRE[k].toLowerCase()).slice(0, 2).join(' y ')}${d.lista.length > 2 ? ' y más' : ''}, ${pesos(d.costo)}.`); }
   else if (t === 'repone') { S('bolsa'); aviso(`El chalán fue por el mandado: ${pesos(d.costo)}.`); }
   else if (t === 'surtido') S('tabla');
   else if (t === 'empaca') S('bolsa');
   else if (t === 'empacado') S('listo');
-  else if (t === 'pico') { $('escena').classList.toggle('pico', d.si); Sonido.pon(d.si ? 'pico' : 'partida'); if (d.si) { S('pico'); aviso('¡Hora pico!', 'pico', 2400); } }
+  else if (t === 'evento') {
+    const pr = d.k === 'pico' || d.k === 'cena', E = $('escena');
+    if (d.fase === 'anuncio') { S('evento'); cartel(d.k); }
+    else if (d.fase === 'empieza') { E.className = 'ev-' + d.k; $('chip').innerHTML = `${ICONO['e_' + d.k]()}${EVENTOS[d.k].n}`; $('chip').className = 've'; if (pr) { S('pico'); Sonido.pon('pico'); } }
+    else { E.className = ''; $('chip').className = ''; if (pr) Sonido.pon('partida'); }
+  }
+  else if (t === 'poder') {
+    S(d.k === 'jefe' ? 'jefe' : 'poder'); if (PODERES[d.k].dura) $('juego').dataset.poder = d.k;
+    const [x, y] = centro($('escena')); brota('dia pd', x, y, `${PODERES[d.k].n}`, 1500);
+    if (d.k === 'jefe') j.clientes.forEach((c, i) => { if (c) { const [a, b] = centro($('clientes').children[i]); brota('pop', a, b, '+Paciencia'); } });
+  }
+  else if (t === 'poderFin') { S('poderFin'); delete $('juego').dataset.poder; aviso(`Se acabó: ${PODERES[d.k].n.replace(/[¡!]/g, '')}.`); }
+  else if (t === 'manos') { S('agrega'); const [x, y] = centro($('tabla')); brota('pop', x, y, '¡Taco armado!'); }
+  else if (t === 'robo') abreRobo(d.fase);
   else if (t === 'perdido') { ultimo = d.c.cara; S('perdido'); aviso(`Se fue un cliente sin comer (${j.perdidos} de ${j.limite}).`, 'malo', 2800); }
   else if (t === 'cobro') {
     S('cobro'); const [x, y] = centro($('clientes').children[d.i]); confeti(x, y);
-    brota('pop', Math.max(80, Math.min($('app').clientWidth - 80, x)), y, `+${pesos(d.venta)}<small>+${pesos(d.propina)} propina</small>${d.racha > 1 ? `<small>Racha de ${d.racha}</small>` : ''}`);
+    brota('pop', Math.max(80, Math.min($('app').clientWidth - 80, x)), y, `+${pesos(d.venta)}<small>+${pesos(d.propina)} propina${d.picosa ? ' con salsa' : ''}</small>${d.racha > 1 ? `<small>Racha de ${d.racha}</small>` : ''}`);
   }
   else if (t === 'fin') { const f = d; pausado = true; Sonido.pon(null); setTimeout(() => { if (j && j.fin === f) resultados(f); }, 900); }
 }
@@ -230,7 +307,10 @@ function accion(a, destino) {
   const [q, v] = a.split(':');
   if (q === 'pausa') return pausa();
   if (pausado || !j) return;
-  if (q === 'insumo') j.tocarInsumo(v, destino); else if (q === 'trompo') j.cortarPastor(destino);
+  if (q === 'roboListo') { Sonido.toca('boton'); return j.roboListo(); }
+  if (q === 'alerta') return j.roboAlerta();
+  if (j.bloqueado()) return;
+  if (q === 'poder') j.usarPoder(v); else if (q === 'insumo') j.tocarInsumo(v, destino); else if (q === 'trompo') j.cortarPastor(destino);
   else if (q === 'comal') j.tocarComal(+v, destino); else if (q === 'tabla') j.tocarTabla(+v);
   else if (q === 'cliente') { j.elegir(v); Sonido.toca('boton'); }
   else if (q === 'tirar') j.tirar(); else if (q === 'deshacer') j.deshacer(); else if (q === 'reponer') j.reponer(); else if (q === 'entregar') j.entregar();
@@ -238,7 +318,7 @@ function accion(a, destino) {
 }
 const arrastrable = a => /^(insumo|comal|tabla|trompo)/.test(a);
 function soltar(a, x, y) {
-  if (pausado || !j) return;
+  if (pausado || !j || j.bloqueado()) return;
   const e = document.elementFromPoint(x, y), z = e && e.closest('[data-z]'); if (!z) return;
   const [zona, zid] = z.dataset.z.split(':'), [q, v] = a.split(':'), enTabla = zona === 'plato' || zona === 'tabla', plato = zona === 'plato' ? +zid : undefined;
   if (q === 'insumo') { const alComal = v === 'tortilla' || v === 'gordita' || CARNES.includes(v); if (alComal ? zona === 'comal' : enTabla) accion(a, plato); else if (alComal && enTabla) j.no('Primero va al comal.'); }
@@ -250,6 +330,7 @@ function soltar(a, x, y) {
 const J = $('juego');
 J.addEventListener('pointerdown', e => {
   Sonido.abrir(); const b = e.target.closest('[data-a]'); if (!b || e.button) return;
+  if (b.dataset.a === 'alerta') { e.preventDefault(); return accion('alerta'); } // cuenta al instante, no al levantar el dedo
   e.preventDefault(); try { J.setPointerCapture(e.pointerId); } catch (x) { /* nada */ }
   dedos.set(e.pointerId, { a: b.dataset.a, x: e.clientX, y: e.clientY, dib: arrastrable(b.dataset.a) && (b.querySelector('.cosa') || b.querySelector('svg')), f: null });
 });
@@ -274,14 +355,15 @@ const BOTON = {
   reiniciar: () => presentar(),
   diaMenos: () => { diaSel = Math.max(1, diaSel - 1); pintaDia(); }, diaMas: () => { diaSel = Math.min(P.dia, diaSel + 1); pintaDia(); },
   ajustes, jornadas,
+  apagaRobo: () => { P.robo = !P.robo; guarda(); ajustes(); },
   repiteTutorial: () => { P.tutorial = false; diaSel = 1; guarda(); presentar(); },
   borrar: () => hoja(`<h2>¿Borrar tu progreso?</h2><p>Vas a perder ${pesos(P.dinero)}, tus mejoras y los días que ya abriste.</p><div class="acc">${boton('ajustes', 'No, conservarlo', 1)}${boton('borrarSi', 'Sí, borrar todo')}</div>`),
-  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM }; diaSel = 1; guarda(); inicio(); },
+  borrarSi: () => { P = { ...nuevo(), vE: P.vE, vM: P.vM, robo: P.robo }; diaSel = 1; guarda(); inicio(); },
   gSigue: () => { if (guia) guia.visto = true; }, gSalta: () => terminaGuia(),
 };
 $('app').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b || b.disabled) return; Sonido.abrir(); Sonido.toca('boton');
-  const [f, v] = b.dataset.b.split(':'); if (f === 'compra') compra(v); else if (f === 'deco') compra(v, true); else if (f === 'irDia') { diaSel = +v; inicio(); } else BOTON[f]();
+  const [f, v] = b.dataset.b.split(':'); if (f === 'compra') compra(v); else if (f === 'deco') compra(v, true); else if (f === 'equipa') equipa(v); else if (f === 'irDia') { diaSel = +v; inicio(); } else BOTON[f]();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); if (Sonido.ctx) document.hidden ? Sonido.ctx.suspend() : Sonido.ctx.resume(); });
 // El navegador solo permite sonido después del primer toque
@@ -321,7 +403,7 @@ function ciclo(t) {
   const dt = previo ? Math.min(.1, (t - previo) / 1000) : 0; previo = t;
   if (j && !pausado) {
     j.tic(dt * (window.__vel || 1)); if (sucio) pinta(); pintaBarras(); mueveGuia();
-    Sonido.chispas(j.comal.filter(Boolean).length);
+    Sonido.chispas(j.bloqueado() ? 0 : j.comal.filter(Boolean).length);
   } else if (j && sucio && $('juego').classList.contains('activa')) pinta();
   requestAnimationFrame(ciclo);
 }

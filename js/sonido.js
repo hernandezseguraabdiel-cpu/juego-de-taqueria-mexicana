@@ -51,6 +51,15 @@ const Sonido = {
       bolsa: () => [0, .1, .22].forEach(t => this.soplo(.09, 3000, .2, t, .8)),
       estrella: () => { this.nota(1046, .3, 'triangle', .16); this.nota(1568, .4, 'sine', .1, .05); this.soplo(.3, 7000, .1, 0, 1, 'highpass'); },
       telon: () => this.soplo(.35, 1400, .2, 0, .8),
+      poder: () => [523, 659, 784, 1046].forEach((f, i) => this.nota(f, .2, 'triangle', .14, i * .06)),
+      jefe: () => { this.nota(440, .14, 'triangle', .14); this.nota(660, .3, 'triangle', .14, .12); },
+      poderFin: () => this.nota(700, .22, 'triangle', .1, 0, 350),
+      evento: () => [0, .14, .28].forEach((t, i) => this.nota([784, 784, 1046][i], .13, 'triangle', .13, t)),
+      ojo: () => [0, .28].forEach(t => { this.nota(220, .22, 'triangle', .16, t, 165); }),
+      // La banda del barrio: cazuelas, silbato y griterío de lámina
+      banda: () => { for (let i = 0; i < 12; i++) { this.soplo(.09, 2600 + i % 3 * 900, .3, i * .11, 6); this.nota([1210, 940, 1480][i % 3], .1, 'square', .035, i * .11); } [0, .45, .9].forEach(t => this.nota(2300, .32, 'sine', .08, t, 2700)); },
+      huye: () => [0, .12, .24, .36, .48].forEach((t, i) => this.nota(500 - i * 60, .1, 'triangle', .13, t, 300 - i * 30)),
+      cuenta: () => this.nota(620, .09, 'triangle', .13),
       compra: () => [784, 988, 1175].forEach((f, i) => this.nota(f, .18, 'triangle', .13, i * .08)),
     }[k] || (() => {}))();
   },

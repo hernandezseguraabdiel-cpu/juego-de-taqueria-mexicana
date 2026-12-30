@@ -85,6 +85,7 @@ const NOVEDADES = {
 const MEJORAS = {
   comal: { n: 'Comal más grande', precios: [220, 520], efecto: ['6 lugares', '8 lugares', '10 lugares'], valor: [6, 8, 10], dia: 1 },
   trompo: { n: 'Mejor trompo', precios: [180, 420], efecto: ['3 cortes, se dora en 3.5 s', '4 cortes, se dora en 2.6 s', '6 cortes, se dora en 1.8 s'], valor: [[3, 3.5], [4, 2.6], [6, 1.8]], dia: 2 },
+  caja: { n: 'Caja de seguridad', precios: [150, 360], efecto: ['El Mapache se lleva hasta 10%', 'Se lleva 6% como máximo', 'Se lleva 3% como máximo'], valor: [.1, .06, .03], dia: 3 },
   recipientes: { n: 'Recipientes amplios', precios: [160, 380], efecto: ['Capacidad normal', 'Cabe 50% más', 'Cabe el doble'], valor: [1, 1.5, 2], dia: 4 },
 };
 const DECO = {
@@ -94,4 +95,32 @@ const DECO = {
   bocina:  { n: 'Bocina con cumbias', precio: 320, efecto: 'Clientes 10% más pacientes', pac: .1 },
   altar:   { n: 'Altarcito con flores', precio: 400, efecto: 'Puedes perder un cliente más', vida: 1 },
 };
-if (typeof module !== 'undefined') module.exports = { COCCION, CARNES, PORCIONES, TOPS, NOMBRE, INSUMO, T_REPONER, MENU, ABRE, DIA_STOCK, DIA_PICO, DIA_LLEVAR, DIAS, configDia, NOVEDADES, MEJORAS, DECO };
+
+// ---------- Poderes de taquero ----------
+// dia = cuándo se desbloquea; costo = carga que gasta (la barra llega a 100); dura y recarga en segundos.
+// Reglas contra el abuso: tres equipados, uno activo a la vez y tres usos de cada uno por jornada.
+const PODERES = {
+  turbo:  { n: '¡Tortilla turbo!', c: 'Turbo', dia: 2, costo: 45, dura: 10, recarga: 30, e: 'Las tortillas se calientan al doble y cada toque pone dos complementos.' },
+  jefe:   { n: '¡Ahorita sale, jefe!', c: 'Ahorita', dia: 3, costo: 55, dura: 0, recarga: 45, e: 'Todos los clientes recuperan parte de su paciencia.', sube: .35 },
+  pastor: { n: 'El pastor legendario', c: 'Pastor', dia: 4, costo: 40, dura: 8, recarga: 30, e: 'El trompo da porciones listas sin esperar.' },
+  salsa:  { n: 'Salsa de la buena', c: 'Salsa', dia: 5, costo: 45, dura: 15, recarga: 35, e: 'Los pedidos correctos dejan 60% más propina.', propina: 1.6 },
+  paro:   { n: 'Paro de la banda', c: 'Paro', dia: 6, costo: 35, dura: 12, recarga: 35, e: 'Un ayudante repone los ingredientes solo y más rápido.', llega: 2 },
+  manos:  { n: 'Manos de taquero', c: 'Manos', dia: 7, costo: 60, dura: 25, usos: 3, recarga: 45, e: 'Los siguientes 3 tacos de la tabla se arman solos si hay ingredientes listos.' },
+};
+const MAX_EQUIPADOS = 3, MAX_USOS = 3, CARGA = { max: 100, inicio: 20, pedido: 14, combo: 4, topeCombo: 4 };
+
+// ---------- Eventos del barrio ----------
+// duro = no se junta con otro evento duro en la misma parte de la jornada
+const EVENTOS = {
+  metro:   { n: 'Salió el Metro', dia: 3, duro: true, e: 'Llega una bolita de clientes casi al mismo tiempo, con pedidos chicos.' },
+  siempre: { n: 'El cliente de siempre', dia: 4, e: 'Pide “lo de siempre”. Fíjate en el dibujo: ahí viene todo lo que lleva.' },
+  oficina: { n: 'Pedido de la oficina', dia: 5, e: 'Una orden grande. Paga 35% más y espera más tiempo.' },
+  pico:    { n: 'Hora pico', dia: 6, duro: true, e: 'Llegan muchos clientes seguidos. Deja carne lista en el comal.' },
+  cena:    { n: 'Hora de la cena', dia: 7, duro: true, e: 'Llega más gente, pero todo se paga 25% mejor.' },
+  lluvia:  { n: 'Se soltó la lluvia', dia: 8, duro: true, e: 'Todos quieren su pedido para llevar. Primero empaca y luego entrega.' },
+};
+const LO_DE_SIEMPRE = { plato: 'campechano', n: 2, sin: 'cebolla' }; // siempre pide lo mismo: el jugador se lo aprende
+
+// “Ya te la sabes, carnal”: máximo una vez por jornada y nunca más de 10% de lo ganado ese día
+const ROBO = { dia: 3, prob: .4, alerta: 1.6, cruce: 1.5, cruces: 6, zona: .28, final: 2.8, prep: 3.5 };
+if (typeof module !== 'undefined') module.exports = { PODERES, MAX_EQUIPADOS, MAX_USOS, CARGA, EVENTOS, LO_DE_SIEMPRE, ROBO, COCCION, CARNES, PORCIONES, TOPS, NOMBRE, INSUMO, T_REPONER, MENU, ABRE, DIA_STOCK, DIA_PICO, DIA_LLEVAR, DIAS, configDia, NOVEDADES, MEJORAS, DECO };

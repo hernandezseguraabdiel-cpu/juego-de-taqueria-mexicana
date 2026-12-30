@@ -24,7 +24,7 @@ Todo se puede **tocar** o **arrastrar**.
 
 La primera vez que se abre, el juego cuenta la historia de Nico y doña Lucha en seis viñetas y pasa directo al primer pedido. Se repite desde Ajustes, “Ver la historia”. Nada suena hasta que el jugador toca “Activar sonido”.
 
-Los textos están en `GUION` (`js/historia.js`) y los dibujos en `js/vinetas.js`. Las voces son sintéticas, con acento mexicano. Para poner voces reales, reemplaza `musica/historia/*.mp3` y corre `python3 musica/voces_historia.py --juntar`.
+Los textos están en `GUION` (`js/historia.js`). Las ilustraciones están en `img/h1.webp` a `h6b.webp` (las que terminan en `f` son el primer plano recortado, para dar profundidad) y `js/vinetas.js` define su cámara y sus luces. Las voces son sintéticas, con acento mexicano. Para poner voces reales, reemplaza `musica/historia/*.mp3` y corre `python3 musica/voces_historia.py --juntar`.
 
 ## Poderes de taquero
 

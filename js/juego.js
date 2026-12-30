@@ -68,7 +68,7 @@ function presentar() {
 function hojaDia() {
   const nov = NOVEDADES[diaSel] || [], prueba = siguiente;
   j = null; pausado = true; Sonido.atenua(false); if (Sonido.quiere !== 'menu') Sonido.pon('menu');
-  hoja(`<h2>Día ${diaSel}: ${prueba.cfg.titulo}</h2><p>Vende <b>${pesos(prueba.meta)}</b> y no dejes que se vayan <b>${prueba.limite} clientes</b>. Hoy llegan ${prueba.total}.</p>` +
+  hoja(VINETAS.banda('h1', 62) + `<h2>Día ${diaSel}: ${prueba.cfg.titulo}</h2><p>Vende <b>${pesos(prueba.meta)}</b> y no dejes que se vayan <b>${prueba.limite} clientes</b>. Hoy llegan ${prueba.total}.</p>` +
     nov.map(n => `<div class="nov">${(ICONO['m_' + n.i] || ICONO[n.i])()}<div><h3>${n.t}</h3><ol class="${n.p.length < 2 ? 'u' : ''}">${n.p.map(x => `<li>${x}</li>`).join('')}</ol></div></div>`).join('') + hojaEventos() + hojaPoderes() +
     `<div class="acc fija">${boton('empezar', '¡A darle!', 1)}${boton('inicio', 'Volver')}</div>`);
 }
@@ -115,7 +115,7 @@ function resultados(f) {
   const por = f.gano ? `Vendiste lo suficiente y conservaste a tu clientela.` : !okC ? `Se fueron ${j.perdidos} clientes sin comer y ese era el límite.` : `Te faltaron ${pesos(j.meta - j.ventas)} para llegar a la meta de ventas.`;
   const tip = f.gano ? '' : !okC ? 'Atiende primero a quien tenga la barra en rojo.' : j.quemados > 4 ? 'Se te quemaron muchas cosas: pon al comal solo lo que vas a usar.' : 'Deja un montón de carne listo antes de que lleguen los pedidos.';
   hoja(`<h2>${f.gano ? '¡Jornada lograda!' : 'Hoy no se logró'}</h2>
-  ${f.gano ? '<div class="heroe"><img src="img/taquero.webp" alt=""></div>' : `<div class="heroe mal" data-animo="0">${persona(ultimo)}</div>`}
+  ${f.gano ? `<div class="heroe"><img src="${ARTE.nico}" alt=""></div>` : `<div class="heroe mal" data-animo="0">${persona(ultimo)}</div>`}
   ${f.gano ? `<div class="estG">${[1, 2, 3].map(i => `<span class="${i > f.estrellas ? 'no' : ''}">${ICONO.estrella()}</span>`).join('')}</div>` : ''}
   ${marca ? '<div class="record">¡Nueva marca!</div>' : ''}<p class="cen">${por} ${tip}</p>
   <div class="cond">${ICONO[okV ? 'si' : 'mal']()}<span>Meta de ventas</span><b>${pesos(j.ventas)} de ${pesos(j.meta)}</b></div>
@@ -141,7 +141,7 @@ function tienda() {
   const ID = { papel: svg(PAPEL(0, 68), '2 -8 66 50'), luces: svg(FOCOS(14, 1, 64, ['#e4117f', '#ff9a00', '#1fb5a8'], 24)), letrero: svg('<rect x="2" y="16" width="60" height="32" rx="7" fill="#22060f"/><rect x="5" y="19" width="54" height="26" rx="5" fill="none" stroke="#ff3d9a" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Lilita,Impact" font-size="12" fill="#ffe16b">LUCHA</text>'), bocina: svg('<rect x="14" y="3" width="36" height="58" rx="5" fill="#17171c"/><circle cx="32" cy="42" r="13" fill="#3a3a44"/><circle cx="32" cy="42" r="5" fill="#e4117f"/><circle cx="32" cy="16" r="8" fill="#3a3a44"/><circle cx="32" cy="16" r="3" fill="#ffd23f"/>'), altar: svg('<path d="M14 60V24Q32-6 50 24v36z" fill="#1f77d0"/><path d="M20 58V26q12-22 24 0v32z" fill="#ffe9a3"/><path d="M25 56q-3-26 7-32 10 6 7 32z" fill="#1fb5a8"/><circle cx="32" cy="29" r="5" fill="#b9784a"/><circle cx="17" cy="56" r="7" fill="#ff7a1f"/><circle cx="32" cy="58" r="7" fill="#ffcf33"/><circle cx="47" cy="56" r="7" fill="#e4117f"/>') };
   const d = Object.entries(DECO).map(([k, x]) => `<div class="mej">${ID[k]}<div><h3>${x.n}</h3><p>${x.efecto}.</p></div>${P.mejoras.deco.includes(k) ? '<button disabled>Ya es tuyo</button>' : `<button data-b="deco:${k}" ${P.dinero < x.precio ? 'disabled' : ''}>${pesos(x.precio)}</button>`}</div>`).join('');
   const y = $('hoja').scrollTop;
-  hoja(`<h2>Mejora tu puesto</h2><div class="cartera">${ICONO.pesos()}${pesos(P.dinero)}</div>${m}<h3 class="sec">Decoración</h3>${d}<div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Inicio')}</div>`);
+  hoja(VINETAS.banda('h5', 20) + `<h2>Mejora tu puesto</h2><div class="cartera">${ICONO.pesos()}${pesos(P.dinero)}</div>${m}<h3 class="sec">Decoración</h3>${d}<div class="acc">${boton('jugar', `Jugar el día ${diaSel}`, 1)}${boton('inicio', 'Inicio')}</div>`);
   return y;
 }
 function compra(k, deco) {
@@ -152,7 +152,7 @@ function compra(k, deco) {
 }
 function ayuda() {
   const f = (i, t, x) => `<div class="nov">${i}<div><h3>${t}</h3><p style="margin:2px 0 0">${x}</p></div></div>`;
-  hoja(`<h2>Recetario</h2>
+  hoja(VINETAS.banda('h2', 28) + `<h2>Recetario</h2>
   ${f(ICONO.tortilla(), 'Al comal', 'Toca o arrastra tortillas, gorditas y carnes. Anillo amarillo: le falta. Verde: listo. Cuando se pinta de rojo, está por quemarse.')}
   ${f(dibujaPlato('suadero', []), 'A la tabla', 'Toca lo que ya esté listo. Lo que agregues cae en los platillos iluminados; toca uno para elegirlo o soltarlo.')}
   ${f(dibujaPlato('suadero', TOPS), 'Con todo', 'Lleva todos los complementos que tengas en la barra. Si dice “sin cebolla”, van todos menos ese.')}
@@ -206,12 +206,12 @@ function pinta() {
   });
   // Comanda del cliente elegido
   const c = j.cliente(j.elegido), a = c && j.avance(c), bE = $('bEntregar');
-  if (!c) { $('cTexto').className = ''; pon('cTexto', j.cola.length ? 'Ya viene el siguiente cliente…' : ''); bE.className = ''; bE.textContent = 'Entregar'; }
+  if (!c) { pon('plato', ''); $('cTexto').className = ''; pon('cTexto', j.cola.length ? 'Ya viene el siguiente cliente…' : ''); bE.className = ''; bE.textContent = 'Entregar'; }
   else {
     const emp = c.estado !== 'espera';
     $('cTexto').className = 'n' + c.lineas.length;
     pon('cTexto', emp ? (c.estado === 'empacando' ? 'Empacando el pedido…' : 'La bolsa está lista. ¡Entrégala!') : c.siempre ? `<p class="${a.hay[0] === c.lineas[0].n ? 'ok' : ''} siem"><em>${a.hay[0]}/${c.lineas[0].n}</em><span>“Lo de siempre, joven”<span class="pista">${[...MENU[c.lineas[0].plato].rell, ...c.lineas[0].tops].map(t => ICONO[t]()).join('')}</span></span></p>` : c.lineas.map((l, i) => `<p class="${a.hay[i] === l.n ? 'ok' : ''}"><em>${a.hay[i]}/${l.n}</em><span>${corto(textoLinea(l), c.lineas.length)} <span class="mods">${corto(textoTops(l.tops, j.tops), c.lineas.length)}</span></span></p>`).join(''));
-    bE.className = c.estado === 'empacado' || (!emp && a.completo) ? 'ok' : ''; bE.textContent = c.llevar && !emp ? 'Empacar' : 'Entregar';
+    const sale = c.estado === 'empacado' || (!emp && a.completo); bE.className = sale ? 'ok' : ''; pon('plato', guia && sale ? platoServido(c.lineas) : ''); bE.textContent = c.llevar && !emp ? 'Empacar' : 'Entregar';
   }
   pon('tabla', j.tabla.map(x => !x ? '<div class="pl vac"></div>' : `<button class="pl ${j.sel.has(x.id) ? 'sel' : ''}" data-a="tabla:${x.id}" data-z="plato:${x.id}" aria-pressed="${j.sel.has(x.id)}" aria-label="${x.base}">${dibujaItem(x)}${x.cerrada ? '<span class="haz">Abrir</span>' : x.queso ? '<span class="haz">Doblar</span>' : a && a.usados.has(x.id) ? `<span class="ok">${ICONO.si()}</span>` : ''}</button>`).join(''));
   pon('comal', j.comal.map((x, i) => {
@@ -301,6 +301,12 @@ function despide(i, bien) {
   const l = i < 1 || (i < 2 && !bien) ? -1 : 1;
   d.animate(bien ? [{ transform: 'none' }, { transform: 'translateY(-16px)', offset: .22 }, { transform: 'none', offset: .4 }, { transform: `translateX(${l * o.width * .6}px)`, opacity: 0 }] : [{ transform: 'none' }, { transform: `translateX(${l * o.width * .6}px)`, opacity: 0 }], { duration: bien ? 850 : 700, easing: 'ease-in' }).onfinish = () => d.remove();
 }
+// El plato terminado sube de la tabla al cliente
+function sirve(c, x, y) {
+  if (reducido) return; const d = document.createElement('div'), [tx, ty] = centro($('tabla')); d.className = 'sale-plato';
+  d.innerHTML = platoServido(c.lineas) + `<svg class="rayos" viewBox="0 0 64 30"><path d="M12 26L4 12M32 22V3M52 26l8-14" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M12 26L4 12M32 22V3M52 26l8-14" stroke="#ffd91a" stroke-width="5.5" stroke-linecap="round"/></svg>`;
+  $('fx').append(d); d.animate([{ transform: `translate(${tx}px,${ty}px) scale(.5)`, opacity: 0 }, { transform: `translate(${x}px,${y + 34}px) scale(1.12)`, opacity: 1, offset: .35 }, { transform: `translate(${x}px,${y + 34}px) scale(1)`, opacity: 1, offset: .8 }, { transform: `translate(${x}px,${y + 10}px) scale(.6)`, opacity: 0 }], { duration: 1050, easing: 'ease-out', fill: 'both' }).onfinish = () => d.remove();
+}
 function monedas(x, y) {
   if (reducido) return; const [a, b] = centro($('hVenta'));
   for (let i = 0; i < 7; i++) { const m = brota('moneda', x, y, ICONO.pesos(), 1400), dx = (Math.random() - .5) * 90, dy = -20 - Math.random() * 50;
@@ -342,7 +348,7 @@ function suceso(t, d = {}) {
   else if (t === 'robo') abreRobo(d.fase);
   else if (t === 'perdido') { ultimo = d.c.cara; despide(d.i, false); S('perdido'); aviso(`Se fue un cliente sin comer (${j.perdidos} de ${j.limite}).`, 'malo', 2800); }
   else if (t === 'cobro') {
-    S('cobro'); const [x, y] = centro($('clientes').children[d.i]); confeti(x, y); monedas(x, y); despide(d.i, true);
+    S('cobro'); const [x, y] = centro($('clientes').children[d.i]); confeti(x, y); monedas(x, y); sirve(d.c, x, y); despide(d.i, true);
     brota('pop', Math.max(80, Math.min($('app').clientWidth - 80, x)), y, `+${pesos(d.venta)}<small>+${pesos(d.propina)} propina${d.picosa ? ' con salsa' : ''}</small>${d.racha > 1 ? `<small>Racha de ${d.racha}</small>` : ''}`);
   }
   else if (t === 'fin') { const f = d; pausado = true; Sonido.pon(null); setTimeout(() => { if (j && j.fin === f) resultados(f); }, 900); }
@@ -447,7 +453,7 @@ function mueveGuia() {
   if (!p) return terminaGuia();
   const el = p.el(), g = $('globo');
   document.querySelectorAll('.guia').forEach(e => e !== el && e.classList.remove('guia')); if (el) el.classList.add('guia');
-  if (guia.pint !== guia.i) { guia.pint = guia.i; $('gTexto').innerHTML = p.m ? `<b>${p.m}</b>${p.t}` : p.t; $('gCara').innerHTML = p.don ? persona(CARA_DON) : VINETAS.retrato(); $('gCara').dataset.animo = 2; $('gSigue').style.display = p.boton ? '' : 'none'; }
+  if (guia.pint !== guia.i) { guia.pint = guia.i; $('gTexto').innerHTML = p.m ? `<b>${p.m}</b>${p.t}` : p.t; $('gCara').innerHTML = VINETAS.retrato(p.don ? 'don' : 'lucha'); $('gCara').dataset.animo = 2; $('gSigue').style.display = p.boton ? '' : 'none'; }
   g.classList.add('ve');
   if (el) { const o = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(), arriba = r.top - o.top - g.offsetHeight - 16; g.style.top = (el.id === 'escena' || arriba < 50 ? Math.min(r.bottom - o.top + 14, o.height - g.offsetHeight - 8) : arriba) + 'px'; }
 }

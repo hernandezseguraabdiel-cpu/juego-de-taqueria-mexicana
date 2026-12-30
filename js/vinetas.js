@@ -1,166 +1,31 @@
-// ¡Sale con todo! — Las seis viñetas de la historia, dibujadas con SVG propio. Lienzo de 400×500 con margen para mover la cámara.
+// ¡Sale con todo! — Arte ilustrado: viñetas de la historia, retratos y encabezados de los menús.
 'use strict';
+const ARTE = { h1: 'img/h1.webp', h2: 'img/h2.webp', h2f: 'img/h2f.webp', h3: 'img/h3.webp', h3f: 'img/h3f.webp', h4: 'img/h4.webp', h5: 'img/h5.webp', h5f: 'img/h5f.webp', h6: 'img/h6.webp', h6b: 'img/h6b.webp', lucha: 'img/lucha.webp', don: 'img/don.webp', nico: 'img/nico.webp', plato: 'img/plato.webp' };
 const VINETAS = (() => {
-  const L = (d, f, w = 2.6, x = '') => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
-  const R = (d, c, w = 3, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
-  const S = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`; // sombra o luz, sin contorno
-  const G = (x, y, s, c, r = 0, cl = '') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"${cl ? ` class="${cl}"` : ''}>${c}</g>`, V = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${c}</g>`;
-  const grad = (id, ...c) => `<linearGradient id="${id}" x2="0" y2="1">${c.map(([o, k, a = 1]) => `<stop offset="${o}" stop-color="${k}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
-  const halo = (id, c, a = 1) => `<radialGradient id="${id}"><stop stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  const LUZ = (x, y, r, id) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>`;
-  // Mechones: valles y puntas alternados, con la curva de cada mechón
-  const mechon = (p, k = .16) => { let d = `M${p[0]}`; for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [x, y] = p[i], s = i % 2 ? k : -k; d += `Q${((a + x) / 2 + (b - y) * s).toFixed(1)} ${((b + y) / 2 + (x - a) * s).toFixed(1)} ${x} ${y}`; } return d; };
-  const N = '#1c1a2e', NL = '#50547e', PEL = { a: ['#f3b98a', '#d68a5a'], b: ['#e0a06c', '#b87345'], c: ['#c98a58', '#9c5f37'] };
-
-  // ---------- Caras (tres cuartos, miran a la derecha; con V() miran a la izquierda) ----------
-  function cara({ t, ojos = 'abierto', boca = 'sonrie', piel = 'a', nino, ceja = 0 }) {
-    const [p, s] = PEL[piel], e = nino ? 1.28 : 1;
-    const ojo = (x, w) => ojos === 'feliz' ? R(`M${x - w} 11q${w} -11 ${w * 2} 0`, INK, 3.8) + R(`M${x + w} 11l4 1`, INK, 2)
-      : ojos === 'abajo' ? S(`M${x - w} 9q${w} 9 ${w * 2} 0z`, '#fff') + `<ellipse cx="${x + 1}" cy="11" rx="${4.6 * e}" ry="4" fill="#4a2414"/>` + R(`M${x - w - 1} 8q${w} 5 ${w * 2 + 3} 0`, INK, 4) + R(`M${x - w + 2} 2q${w - 2} -3 ${w * 2 - 4} 0`, s, 1.6)
-      : `<path d="M${x - w} 9q1-${11 * e} ${w} -${11 * e} ${w} 0 ${w} ${10 * e} -1 ${10 * e} -${w} ${10.5 * e} -${w - 1}-1-${w}-${9.500 * e}z" fill="#fff"/><ellipse cx="${x + 1.5}" cy="9" rx="${5.6 * e}" ry="${8 * e}" fill="#7a3d1c"/><ellipse cx="${x + 1.5}" cy="7.500" rx="${5.6 * e}" ry="${5.500 * e}" fill="#2a1210"/><ellipse cx="${x + 1.5}" cy="13" rx="${3 * e}" ry="${2.6 * e}" fill="#d98a4a"/><circle cx="${x + 3.8}" cy="${4.500}" r="${2.5 * e}" fill="#fff"/><circle cx="${x - 1}" cy="13" r="1.2" fill="#fff"/>` + R(`M${x - w - 1} ${7}q1-${10 * e} ${w + 1} -${10 * e}t${w + 1} ${8 * e}`, INK, 4.2) + R(`M${x - w * .5} ${9 + 10.5 * e}q${w * .5} 1.500 ${w} 0`, INK, 1.6);
-    const bocas = { sonrie: R('M-2 34q11 9 22 -2', INK, 2.8) + R('M20 31l2.500 2', INK, 2), suave: R('M2 36q8 4 15 -1', INK, 2.6), abierta: L('M-5 30q15 6 29 -3 0 19 -13 20 -13 0 -16 -17z', '#8d1322', 2.4) + S('M-2 32q13 5 24 -2l-1 5q-11 5 -21 1z', '#fff') + S('M3 45q7 -7 15 -3 -4 6 -9 6z', '#f2697b'), seria: R('M4 37h12', INK, 2.6) };
-    const cejas = `<g transform="rotate(${ceja})">${R('M-23 -9q9 -6 19 -2', t === 'don' ? '#6b6478' : INK, 4)}${R('M16 -11q8 -4 16 1', t === 'don' ? '#6b6478' : INK, 4)}</g>`;
-    const cabeza = L('M-34 0q-12 -8 -13 4 0 13 14 15z', p) + R('M-42 5q4 -1 5 6', s, 2) + L(nino ? 'M-38-14C-42 16 -34 32 -20 42 C-8 50 4 51 10 50 C24 46 34 32 37 16 38 4 38 -8 37 -20L0 -46-36 -34z' : 'M-37-14C-39 12 -33 28 -20 41 C-9 51 2 57 9 56 C19 52 31 36 35 18 38 4 38 -8 37 -20L0 -46-36 -34z', p) + S('M-37-14C-39 12 -33 28 -20 41 C-9 51 2 57 9 56 -10 46 -22 26 -24 0z', s, .55) + S('M-36 -30L0 -46 37 -20 37 -6Q16 -18 -4 -10 -24 -6 -34 2z', s, .6);
-    return cabeza + ojo(-11, 8.5) + ojo(22, 7.5) + cejas + R('M8 20l4 4 -4 2', s, 2.4) + (boca ? bocas[boca] : '') + `<path d="M-21 24l4 -5M-15 25l4 -5M25 23l3 -5" stroke="#e2503a" stroke-width="1.8" opacity=".6" stroke-linecap="round"/>`;
-  }
-  const PELO = {
-    nico: [() => L(mechon([[-30, 36], [-46, 52], [-45, 32], [-68, 34], [-52, 14], [-76, 6], [-55, -10], [-72, -28], [-50, -34], [-56, -56], [-34, -52], [-34, -74], [-12, -62], [2, -84], [14, -62], [38, -74], [34, -52], [60, -52], [47, -32], [68, -22], [49, -10], [60, 10], [45, 8], [48, 28], [36, 14]], .24), N) + R('M-58 -6q4 10 2 18M-52 20q4 6 3 12', NL, 2.4),
-      () => L(mechon([[-41, 14], [-47, -12], [-44, -36], [-30, -56], [0, -64], [30, -56], [45, -34], [44, -8], [39, 8], [33, -18], [27, -4], [16, -24], [5, -5], [-4, -25], [-19, 0], [-23, -18], [-34, 14], [-41, 14]], .14), N) + R('M-34 -32q10 -17 27 -20M4 -53q17 0 28 13', NL, 4.4) + R('M-19 -28q3 8 0 18M9 -28q2 7 -2 14M29 -24q1 6 -2 11', NL, 2.2)],
-    lucha: [() => L('M-38 30Q-58 -10 -44 -40 -20 -66 14 -62 46 -54 46 -14L40 24z', N) + `<circle cx="-34" cy="-54" r="21" fill="${N}" stroke="${INK}" stroke-width="2.6"/>` + R('M-46 -60q8 -10 20 -7', NL, 3.4),
-      () => L('M-42 14Q-52 -44 -4 -60 40 -62 44 -20 45 0 39 14 38 -14 20 -34 0 -14 -28 -12 -36 -6 -36 14z', N) + R('M-34 -22q14 -2 28 -12M24 -40q10 7 13 18', NL, 3) + L('M-46 -26Q-40 -66 2 -66 38 -64 44 -34 24 -50 2 -48 -26 -46 -46 -26z', '#e2342f') + `<g fill="#fff6e0"><circle cx="-28" cy="-46" r="3.2"/><circle cx="-10" cy="-56" r="3.2"/><circle cx="10" cy="-57" r="3.2"/><circle cx="27" cy="-49" r="3.2"/></g>` + `<circle cx="-41" cy="25" r="4.500" fill="#ffd91a" stroke="${INK}" stroke-width="2"/>`],
-    vecina: [() => L(mechon([[-34, 44], [-56, 48], [-52, 30], [-66, 20], [-56, 4], [-68, -14], [-54, -26], [-58, -50], [-36, -50], [-24, -72], [-6, -62], [14, -74], [24, -58], [46, -58], [46, -36], [60, -22], [48, -6], [58, 14], [44, 22], [46, 40], [32, 40]], .42), '#4a2417'),
-      () => L(mechon([[-42, 10], [-50, -20], [-38, -46], [-12, -60], [16, -60], [40, -42], [44, -8], [38, 8], [32, -18], [14, -8], [4, -26], [-14, -8], [-26, -20], [-34, 10], [-42, 10]], .3), '#4a2417') + R('M-34 -30q8 -16 22 -20M6 -52q16 0 25 12', '#9a5a34', 4)],
-    amigo: [() => L('M-40 26Q-52 0 -44 -26L42 -26Q46 0 38 18z', N), () => L('M-46 -16Q-48 -62 0 -64 44 -62 46 -20 0 -34 -46 -16z', '#f2a51c') + L('M8 -30Q40 -38 66 -20 72 -12 62 -10 34 -20 4 -14z', '#c97a0c') + R('M-34 -34q6 -16 22 -20', '#ffe08a', 4) + L('M-43 -14L-38 16 -30 -14z', N, 2)],
-    don: [() => L('M-40 24Q-50 0 -42 -20L42 -20Q46 0 38 14z', '#8d8a9c'), () => `<ellipse cx="0" cy="-22" rx="74" ry="17" fill="#d6a753" stroke="${INK}" stroke-width="2.8"/>` + S('M-70 -18Q0 6 70 -18 40 -4 0 -4T-70 -18z', '#9c6f2b', .7) + L('M-38 -24Q-42 -66 -16 -68 0 -58 18 -68 40 -64 38 -24 0 -10 -38 -24z', '#f0cb7c') + L('M-38 -33Q0 -18 38 -33L38 -24Q0 -10 -38 -24z', '#8d1322', 2) + R('M-28 -44q2 -14 11 -17', '#fff1c9', 4)],
+  // Cada viñeta: proporción, recorrido de la cámara (0 = pegada a la izquierda, 1 = a la derecha) y luces, chispas o humo en % del dibujo
+  const luz = (x, y, r, i = 0, c = '') => `<i class="lz ${c}" style="left:${x}%;top:${y}%;--r:${r}%;--i:${i}"></i>`, focos = (y, ...x) => x.map((v, i) => luz(v, Array.isArray(y) ? y[i] : y, 15, i)).join('');
+  const vaho = (x, y) => [0, 1, 2].map(i => `<i class="vh" style="left:${x + i * 3}%;top:${y}%;--i:${i}"></i>`).join(''), motas = n => Array.from({ length: n }, (_, i) => `<i class="mt" style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 20) % 90}%;--i:${i}"></i>`).join('');
+  const brillo = (x, y, i) => `<i class="br" style="left:${x}%;top:${y}%;--i:${i}"></i>`;
+  const V = {
+    1: [1000 / 1058, .05, .95, focos([18, 19.5, 19, 17, 14.5, 38, 37], 18.5, 30, 42, 52, 64, 81, 96) + luz(16.5, 72, 24, 1, 'faro') + luz(42, 72, 24, 1, 'faro') + vaho(76, 62)],
+    2: [1000 / 1047, 0, .85, focos(18, 16.5, 37, 75, 93) + vaho(78, 84)],
+    3: [1000 / 1054, 0, .62, motas(14)],
+    4: [1000 / 1058, 0, 1, motas(6)],
+    5: [1000 / 1054, .95, .42, brillo(30, 88, 0) + brillo(76, 86, 1) + brillo(62, 92, 2)],
+    6: [1000 / 924, .5, .12, focos(20, 4, 21, 48, 67)],
+    '6b': [1000 / 935, .3, .85, focos(22, 17, 36, 98)],
   };
-  const BIGOTE = L('M10 27q-14 -8 -26 6 14 8 25 2 12 5 23 -5 -10 -10 -22 -3z', '#8d8a9c', 2.2) + R('M-6 31q6 -4 12 -2', '#cfcddc', 2);
-  const cabeza = (t, o = {}) => (PELO[o.pelo || t][0]() + cara({ t, ...o }) + (t === 'don' ? BIGOTE : '') + PELO[o.pelo || t][1]());
-
-  // ---------- Cuerpos: el origen es el centro de la cabeza ----------
-  const cuello = (k = 'a') => L('M-19 40V66Q0 82 19 66V44z', PEL[k][0]) + S('M-19 46Q2 66 18 52V62Q0 74 -19 58z', PEL[k][1], .8);
-  // Brazo de trazo grueso: manga hasta el codo y piel hasta la muñeca
-  const brazo = (a, b, c, col, som, piel = 'a', w = 25) => R(`M${b}L${c}`, INK, w - 3) + R(`M${b}L${c}`, PEL[piel][0], w - 8) + R(`M${a}L${b}`, INK, w + 5) + R(`M${a}L${b}`, col, w) + R(`M${a[0] - 5} ${a[1] + 6}L${b[0] - 5} ${b[1] + 4}`, som, 5);
-  const puno = (x, y, k = 'a', r = 0) => G(x, y, 1, L('M-12 -8q3 -8 13 -6 12 0 12 9 1 13 -11 14 -14 1 -14 -17z', PEL[k][0]) + R('M4 -4q6 0 8 2M4 2q6 0 8 2M3 8q4 0 7 1', PEL[k][1], 2), r);
-  const CAMISA = L('M-22 62Q-66 68 -72 104L-64 220H64L72 104Q66 68 22 62 0 84 -22 62z', '#fdf8ee') + S('M-72 104L-64 220H-40Q-50 140 -46 84 -66 88 -72 104z', '#b9b4d0', .8) + S('M30 100q14 40 8 120h12q10 -60 -4 -124z', '#b9b4d0', .5);
-  const MANDIL = (c = '#17a398', o = '#0d6f68') => R('M-30 108L-40 64M30 108L38 64', INK, 11) + R('M-30 108L-40 64M30 108L38 64', c, 6.5) + L('M-34 106Q0 116 34 106L40 150 56 220H-56L-40 150z', c) + S('M-34 106L-40 150 -56 220H-34L-22 110z', o, .8) + `<circle cx="-28" cy="113" r="4.500" fill="#ffd91a" stroke="${INK}" stroke-width="2"/><circle cx="28" cy="113" r="4.500" fill="#ffd91a" stroke="${INK}" stroke-width="2"/>`;
-  const PALIACATE = L('M-26 58Q0 80 26 58L31 70Q0 100 -31 70z', '#e2342f') + S('M-30 70Q0 90 30 70 0 100 -30 70z', '#96151f', .8) + L('M16 78l26 6 -10 10zM16 80l14 24 -18 -8z', '#e2342f', 2.2) + `<circle cx="15" cy="80" r="6" fill="#c2222a" stroke="${INK}" stroke-width="2.2"/>`;
-  const nico = (o = {}, brA = '', brB = '') => brA + cuello() + CAMISA + (o.mandil === false ? '' : MANDIL()) + PALIACATE + cabeza('nico', o) + brB;
-
-  // ---------- Utilería ----------
-  const FOCO = (x, y, id, i = 0, on = 'foco') => `<g class="${on}" style="--i:${i}">${LUZ(x, y + 6, 34, id)}<ellipse cx="${x}" cy="${y + 7}" rx="6" ry="7.500" fill="#fff3b0" stroke="${INK}" stroke-width="1.8"/></g><path d="M${x - 3} ${y - 4}h6v5h-6z" fill="#3a3350" stroke="${INK}" stroke-width="1.5"/>`;
-  const serie = (x0, x1, y, n, id, caida = 26) => R(`M${x0} ${y}Q${(x0 + x1) / 2} ${y + caida * 2} ${x1} ${y}`, INK, 2.4) + Array.from({ length: n }, (_, i) => { const t = (i + .5) / n; return FOCO(+(x0 + (x1 - x0) * t).toFixed(1), +(y + 4 * caida * t * (1 - t) + 3).toFixed(1), id, i); }).join('');
-  const toldo = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => { const a = w / n, X = x + i * a; return L(`M${X} ${y}h${a}v${h}q${-a / 2} ${a * .7} ${-a} 0z`, i % 2 ? '#fff6e0' : '#d8232f', 2.2); }).join('') + S(`M${x} ${y}h${w}v${h * .3}h${-w}z`, '#1a1022', .22);
-  const comal = (x, y, r, cosas = '') => `<ellipse cx="${x}" cy="${y + 8}" rx="${r}" ry="${r * .3}" fill="#16121f" stroke="${INK}" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .3}" fill="#4a4559" stroke="${INK}" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="${r * .86}" ry="${r * .23}" fill="#353042"/>${R(`M${x - r * .7} ${y - r * .1}Q${x - r * .4} ${y - r * .22} ${x} ${y - r * .235}`, '#8a84a0', 2.6)}${cosas}`;
-  const torti = (x, y, r = 22) => `<ellipse cx="${x}" cy="${y + 2}" rx="${r}" ry="${r * .36}" fill="#b9792f" stroke="${INK}" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .36}" fill="#f7dc98" stroke="${INK}" stroke-width="2"/><g fill="#c98a37"><ellipse cx="${x - r * .4}" cy="${y - 1}" rx="3" ry="1.300"/><ellipse cx="${x + r * .3}" cy="${y + 2}" rx="4" ry="1.500"/><ellipse cx="${x + r * .1}" cy="${y - 4}" rx="2.500" ry="1"/></g>`;
-  const carnita = (x, y, n = 9) => Array.from({ length: n }, (_, i) => `<path d="M-6-3l7-2 6 4-2 5-8 1-4-3z" transform="translate(${x + (i * 17 % 42) - 21} ${y + (i * 11 % 14) - 7}) rotate(${i * 47})" fill="${['#a9602e', '#c98246', '#8a4a24'][i % 3]}" stroke="${INK}" stroke-width="1.700"/>`).join('');
-  const humo = (x, y, c = '#fff', s = 1) => `<g class="humos" transform="translate(${x} ${y}) scale(${s})">${[0, 1, 2].map(i => `<path style="--i:${i}" d="M${i * 16 - 16} 0q-10 -16 0 -30t0 -32" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".5"/>`).join('')}</g>`;
-  const banco = (x, y, c, o, s = 1) => G(x, y, s, L('M-15 0L-22 46h7L-8 4zM15 0L22 46h-7L8 4z', o) + R('M-17 26h34', INK, 6) + R('M-17 26h34', c, 3) + L('M-20 -5q20 -5 40 0v7q-20 5 -40 0z', c) + R('M-14 -4q10 -2 18 -2', '#ffffffa0', 2));
-  const letrero = (x, y, s, r, viejo) => G(x, y, s, L('M-92 -44h184v88H-92z', viejo ? '#a8372f' : '#d8232f', 3.4) + `<path d="M-84 -36h168v72H-84z" fill="none" stroke="#ffd9a0" stroke-width="2.400" stroke-dasharray="2 7" stroke-linecap="round"/><text x="0" y="-9" text-anchor="middle" font-family="Lilita,Impact" font-size="24" fill="#fff1d0" stroke="${INK}" stroke-width="4" paint-order="stroke">TACOS</text><text x="0" y="24" text-anchor="middle" font-family="Lilita,Impact" font-size="28" fill="${viejo ? '#f0c44a' : '#ffd91a'}" stroke="${INK}" stroke-width="5" paint-order="stroke">Doña Lucha</text>` + (viejo ? S('M-92 -44h60l-20 20 -26 6zM92 44H30l24 -16 38 -10z', '#5b3a2a', .5) + R('M-50 -40l8 14 -4 8M60 40l-6 -12 6 -6', '#4a1a1a', 2) : ''), r);
-  const polvo = (c, n = 16) => Array.from({ length: n }, (_, i) => `<circle class="mota" style="--i:${i}" cx="${(i * 73 + 40) % 400}" cy="${(i * 97 + 60) % 460}" r="${1.2 + i % 3}" fill="${c}"/>`).join('');
-  // Pared en perspectiva: u va de cerca a lejos y v de arriba a abajo
-  const pared = (xc, xl, tc, tl, bc, bl) => (u0, u1, v0, v1) => { const p = (u, v) => { const f = u * 2.3 / (1 + 1.3 * u), x = xc + (xl - xc) * f, t = tc + (tl - tc) * f, b = bc + (bl - bc) * f; return `${x.toFixed(1)} ${(t + (b - t) * v).toFixed(1)}`; }; return `M${p(u0, v0)}L${p(u1, v0)}L${p(u1, v1)}L${p(u0, v1)}z`; };
-
-  // ---------- 1. El barrio al anochecer ----------
-  function barrio() {
-    const A = pared(-60, 142, -90, 176, 500, 318), B = pared(460, 262, -60, 184, 500, 318);
-    const lado = (Q, cols, pre) => cols.map(([u0, u1, c, som], i) => {
-      const m = (u0 + u1) / 2, d = (u1 - u0) * .13, id = `${pre}${i}`;
-      return L(Q(u0, u1, i % 2 ? .1 : .02, 1), c) + S(Q(u0, u1, .56, .6), som) + [[.14, .28], [.36, .5]].map(([a, b], h) => [[u0 + d, m - d * .6], [m + d * .6, u1 - d]].map(([x, y], k) => { const on = (i + h + k) % 3 !== 0; return L(Q(x, y, a, b), on ? '#ffcf5a' : '#3b2f66', 2) + (on ? S(Q(x, (x + y) / 2, a, b), '#fff1b0', .7) : ''); }).join('')).join('') +
-        L(Q(u0 + d, u1 - d, .66, .98), '#ffc65a', 2.2) + `<clipPath id="${id}"><path d="${Q(u0 + d, u1 - d, .66, .98)}"/></clipPath><g clip-path="url(#${id})"><g class="cortina" style="--i:${i}">${L(Q(u0 + d, u1 - d, .66, .98), '#8c93ad', 2)}${[.7, .74, .78, .82, .86, .9, .94].map(v => S(Q(u0 + d, u1 - d, v, v + .008), '#4d5272')).join('')}</g></g>` + L(Q(u0 + d * .6, u1 - d * .6, .6, .66), ['#d8232f', '#17a398', '#e6408f'][i % 3], 2.2);
-    }).join('');
-    const micro = `<g class="micro"><ellipse cx="0" cy="56" rx="58" ry="9" fill="#120a2a" opacity=".55"/>${L('M-46 42h16v14h-16zM30 42h16v14H30z', '#1a1626')}${L('M-52 46V-38q0 -18 18 -18h68q18 0 18 18v84z', '#e8edf2', 3)}${S('M-52 46V4h104v42z', '#1f9e5c')}${S('M-52 46V-38q0 -18 18 -18h6v102z', '#1a1048', .28)}${L('M-40 -38q0 -8 8 -8h64q8 0 8 8v24h-80z', '#ffdf86', 2.4)}${S('M-26 -14q0 -16 9 -16t9 16zM6 -14q0 -18 10 -18t10 18z', '#5b3a5e')}${S('M-52 4h104v5h-104z', '#fff')}<text x="0" y="28" text-anchor="middle" font-family="Lilita,Impact" font-size="15" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke">RUTA 20</text>${L('M-13 34h26v9h-26z', '#fff', 1.6)}${LUZ(-41, 24, 26, 'rojo')}${LUZ(41, 24, 26, 'rojo')}${L('M-48 17h12v14h-12zM36 17h12v14H36z', '#ff4a3a', 2)}</g>`;
-    return svgV(grad('ci', [0, '#1b1b5c'], [.35, '#5b2b86'], [.6, '#d9507c'], [.8, '#ff9a5a'], [1, '#ffcf7a']) + halo('foc', '#ffd873', .85) + halo('rojo', '#ff3a2a', .8) + halo('sol', '#ffe2a0', .9),
-      `<g class="c1"><path d="M-60 -60h520v420H-60z" fill="url(#ci)"/>${LUZ(204, 300, 150, 'sol')}<g fill="#ffb08a" opacity=".5"><path d="M60 128q50 -14 110 0 -50 10 -110 0zM210 96q70 -16 130 2 -70 12 -130 -2zM150 176q40 -10 90 0 -40 9 -90 0z"/></g>${ESTRELLAS(80, 18)}
-      <path d="M130 330V262h16v-22h12v22h10v-74h4v-30l3 -26 3 26v30h4v74h12v-14h16v14h8v-30q12 -18 24 0v30h10v-20h18v88z" fill="#5a2a72"/></g>
-      <g class="c2">${lado(B, [[0, .36, '#c9634f', '#8c3a48'], [.36, .68, '#6b57b0', '#46347f'], [.68, 1, '#d8558a', '#93315f']], 'pb')}${lado(A, [[0, .36, '#2f8f96', '#17606e'], [.36, .68, '#d98a4a', '#9a5638'], [.68, 1, '#8a5ab8', '#583683']], 'pa')}
-      <path d="M142 318h120l250 220H-110z" fill="#3a2a66" stroke="${INK}" stroke-width="2.600"/><path d="M196 318h14l60 220H130z" fill="#ff9a6a" opacity=".22"/><g fill="#ffd27a" opacity=".5"><path d="M200 334h6l1 12h-8zM198 362h9l3 24h-14zM194 410h16l5 40h-25z"/></g>
-      ${R('M-40 20Q200 150 440 6M-40 70Q190 190 440 60', '#1a1022', 2.4)}${G(204, 392, 1.28, micro)}</g>
-      <g class="c3">${serie(-30, 250, 74, 6, 'foc', 24)}
-      <g>${LUZ(338, 330, 150, 'foc')}${L('M262 322h170v210H262z', '#c22a2a', 3)}${S('M262 322h170v16H262z', '#1a1022', .25)}${L('M250 306h190v18H250z', '#c6cdd8', 3)}${comal(318, 300, 44, torti(300, 298, 15) + torti(336, 296, 15))}${humo(318, 284, '#fff', .8)}${R('M262 306V196M424 306V196', INK, 9)}${R('M262 306V196M424 306V196', '#8a5a34', 4)}${toldo(236, 168, 204, 30, 8)}${FOCO(300, 214, 'foc', 1)}${FOCO(372, 214, 'foc', 2)}<text x="318" y="384" text-anchor="middle" font-family="Lilita,Impact" font-size="34" fill="#ffd91a" stroke="${INK}" stroke-width="6" paint-order="stroke">TACOS</text></g>
-      <g class="anda">${G(48, 392, .98, S('M-24 -58q2 -20 22 -20 20 2 18 22l3 8 -5 3q0 12 -12 12v9q26 6 28 34l4 44 -10 2 -8 -34v32l16 98H18L2 66l-18 86h-18l14 -96V20l-8 38 -10 -3q4 -48 14 -62 6 -8 14 -10v-9q-14 -8 -14 -32z', '#1b1236') + S('M-30 -14q-18 4 -18 30t18 26z', '#2b1c50') + R('M17 -56l3 8 -5 3M26 -4q6 14 8 46M18 60l12 86', '#ff9a6a', 2.6))}</g></g>`);
-  }
-
-  // ---------- 2. Recuerdo ----------
-  function recuerdo() {
-    const lucha = L('M-22 62Q-64 68 -70 106L-62 220H62L70 106Q64 68 22 62 0 84 -22 62z', '#f6b93c') + S('M-70 106L-62 220H-40Q-50 140 -46 84 -66 88 -70 106z', '#b9761e', .8) + cuello('b') + L('M-22 62Q0 90 22 62L26 68Q0 104 -26 68z', '#fff6e0', 2.2) + R('M-30 112L-34 66M30 112L34 66', INK, 12) + R('M-30 112L-34 66M30 112L34 66', '#fff6e0', 7) + L('M-36 108Q0 118 36 108L42 150 56 220H-56L-42 150z', '#fff6e0') + `<g fill="#e2342f">${[[-20, 130], [0, 138], [22, 128], [-30, 160], [-8, 166], [16, 160], [34, 158]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.500"/>`).join('')}</g>` + cabeza('lucha', { ojos: 'feliz', boca: 'abierta', piel: 'b' });
-    const nino = brazo([-30, 84], [-34, 122], [-4, 134], '#fdf8ee', '#c9b8b0', 'a', 21) + cuello() + L('M-18 60Q-48 66 -50 92L-46 190H46L50 92Q46 66 18 60 0 78 -18 60z', '#5fb4d8') + S('M-50 92L-46 190H-28Q-38 130 -34 74 -48 80 -50 92z', '#2f7a9c', .8) + R('M-46 112h92M-46 136h92', '#fff6e0', 6) + cabeza('nico', { nino: 1, boca: 'sonrie' }) + brazo([34, 84], [44, 122], [60, 132], '#5fb4d8', '#2f7a9c', 'a', 21) + puno(66, 134);
-    const espalda = (x, y, s, c, o, pelo) => G(x, y, s, L('M-20 40Q-70 50 -78 96V220H78V96Q70 50 20 40z', c, 3) + S('M-78 96V220H-46Q-56 120 -48 60 -72 68 -78 96z', o) + L('M-16 28h32v22q-16 10 -32 0z', '#a86a42') + pelo);
-    return svgV(grad('cb', [0, '#4a1f2e'], [.5, '#a84a2c'], [1, '#f0a044']) + halo('foc', '#ffe08a', .95) + halo('bk', '#ffc25a', .6) + `<radialGradient id="mem" r=".72"><stop offset=".55" stop-color="#fff1d0" stop-opacity="0"/><stop offset="1" stop-color="#fff1d0" stop-opacity=".95"/></radialGradient>`,
-      `<g class="c1"><path d="M-60 -60h520v620H-60z" fill="url(#cb)"/>${[[40, 150, 40], [120, 100, 26], [330, 130, 46], [380, 230, 30], [60, 240, 24], [260, 90, 22]].map(([x, y, r]) => LUZ(x, y, r * 1.5, 'bk')).join('')}<path d="M-60 60h520v20H-60z" fill="#5a2a1c" stroke="${INK}" stroke-width="2.600"/>${toldo(-60, 40, 520, 40, 14)}</g>
-      <g class="c2">${LUZ(236, 170, 190, 'foc')}${G(236, 206, 1.18, brazo([-52, 92], [-74, 140], [-44, 168], '#f6b93c', '#b9761e', 'b') + lucha)}
-      ${serie(-20, 420, 82, 7, 'foc', 16)}</g>
-      <g class="c3">${L('M-60 372h520v30H-60z', '#cfd6e0', 3)}${S('M-60 372h520v8H-60z', '#fff', .8)}${L('M-60 402h520v160H-60z', '#b8322c', 3)}${S('M-60 402h520v14H-60z', '#1a1022', .3)}
-      ${comal(232, 366, 74, torti(196, 362, 22) + torti(244, 358, 22) + carnita(276, 368, 8))}${humo(238, 344, '#fff6e0', 1)}
-      ${G(236, 206, 1.18, `<g class="mano">${R('M56 128L18 122', INK, 7)}${R('M56 128L18 122', '#b9c1cf', 3)}${L('M20 112l-26 6 2 14 26 -2z', '#c6cdd8')}</g>${brazo([54, 92], [82, 128], [56, 132], '#f6b93c', '#b9761e', 'b')}${puno(56, 130, 'b', 180)}`)}
-      ${G(78, 268, .92, nino)}${G(150, 372, 1, L('M-26 0l4 -22h48l4 22z', '#fff', 2.4) + R('M-20 -6h44M-19 -12h42M-18 -17h40', '#cfc4b0', 1.8) + L('M-30 0h62v9h-62z', '#17a398', 2.4))}
-      ${espalda(356, 372, 1, '#4a5a8a', '#2c3660', L('M-34 -14Q-36 24 -20 36 0 46 20 36 36 24 34 -14z', '#2a1c26') + `<ellipse cx="0" cy="-6" rx="60" ry="15" fill="#c99a4a" stroke="${INK}" stroke-width="2.800"/>` + L('M-32 -8Q-36 -48 0 -50 36 -48 32 -8 0 4 -32 -8z', '#e4bd6c') + L('M-32 -16Q0 -4 32 -16v8Q0 4 -32 -8z', '#8d1322', 2))}
-      ${espalda(14, 440, .95, '#7a3a5a', '#4a1f38', L('M-34 20Q-44 -46 0 -50 44 -46 34 20 0 34 -34 20z', '#2a1c26') + R('M-22 -28q8 -12 22 -13', '#6a4a5a', 4))}</g><path d="M-60 -60h520v620H-60z" fill="url(#mem)"/>`);
-  }
-
-  // ---------- 3. El puesto cerrado ----------
-  function cerrado() {
-    const pantalon = L('M-44 196L-50 330h38L0 230 14 330h38L44 196z', '#2c3354') + S('M-44 196L-50 330h16L-24 200z', '#171b34') + L('M-54 326h42v18h-52q0 -14 10 -18zM14 326h42q10 4 10 18H14z', '#c22a2a') + S('M-64 340h52v5h-52zM14 340h52v5H14z', '#fff');
-    return svgV(grad('af', [0, '#ffe9b8'], [.6, '#ffd07a'], [1, '#f0a85a']) + grad('haz', [0, '#ffe2a0', .75], [1, '#ffe2a0', 0]) + halo('foc', '#ffe6a8', .9),
-      `<g class="c1"><path d="M-60 -60h520v620H-60z" fill="#2a2348"/><g stroke="#1c1734" stroke-width="3">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M-60 ${i * 52 - 30}h520M${i * 68 - 40 + (i % 2) * 20} ${i * 52 - 30}v52M${i * 68 + 150} ${i * 52 - 30}v52"/>`).join('')}</g>
-      <path d="M84 40h236v372H84z" fill="url(#af)" stroke="${INK}" stroke-width="4"/><g opacity=".55"><path d="M90 230h60v182H90zM258 200h58v212h-58z" fill="#e08a5a"/><path d="M150 262h46v150h-46zM212 250h46v162h-46z" fill="#c9708a"/></g>${LUZ(202, 200, 190, 'foc')}</g>
-      <path d="M84 412h236l150 160H-70z" fill="#ffdf9a" opacity=".5"/>
-      <g class="c2"><clipPath id="pta"><path d="M84 20h236v400H84z"/></clipPath><g clip-path="url(#pta)"><g transform="translate(0 38)"><g class="sube">${L('M80 -330h244v422H80z', '#7d86a3', 3)}${Array.from({ length: 24 }, (_, i) => S(`M80 ${74 - i * 17}h244v5H80z`, i % 2 ? '#4a5170' : '#a7afc6')).join('')}${L('M80 86h244v14H80z', '#59607e', 3)}</g></g></g>${L('M70 6h264v36H70z', '#4b4468', 3)}
-      ${G(202, 196, .74, pantalon + brazo([-58, 92], [-84, 30], [-62, -66], '#fdf8ee', '#b9b4d0') + brazo([58, 92], [84, 30], [62, -66], '#fdf8ee', '#b9b4d0') + cuello() + CAMISA + PALIACATE + cabeza('nico', { boca: 'suave', ceja: -4 }) + puno(-62, -78, 'a', -90) + puno(62, -78, 'a', -90) + S('M-72 60h144v290H-72z', '#2a1a48', .16))}</g>
-      <path d="M84 40h236l110 480H-30z" fill="url(#haz)" opacity=".45"/>
-      <g class="c3">${G(84, 420, 1, L('M-66 10L-76 110h12L-50 20zM66 10L76 110H64L50 20z', '#3b3658') + comal(0, 0, 84) + S('M-80 0Q-40 -26 10 -22 60 -18 80 4 40 -8 0 -6 -40 -6 -80 0z', '#d9cbb0', .6) + R('M-52 -4l14 -8M-10 -14l16 2M30 -8l14 6', '#f2e6cc', 2))}
-      ${G(8, 372, 1, banco(24, 0, '#2f6fe0', '#1c479c') + banco(26, -16, '#e2342f', '#96151f') + banco(23, -32, '#ffd91a', '#b8900a'))}
-      ${G(280, 432, .94, letrero(0, 0, .98, 9, 1) + L('M50 -60Q82 -66 108 -36L116 70Q100 60 94 76 90 44 80 30 80 -14 50 -60z', '#c9c2d8', 2.8) + S('M76 -46q16 40 16 100l-8 -20q2 -40 -8 -80z', '#8f87ab', .8) + R('M98 -30q8 40 6 80', '#8f87ab', 3))}${polvo('#fff0c0')}</g>`);
-  }
-
-  // ---------- 4. El cuaderno ----------
-  function cuaderno() {
-    const tx = (x, y, s, t, c = '#2a3a86', a = '') => `<text x="${x}" y="${y}" font-family="Caveat,cursive" font-weight="700" font-size="${s}" fill="${c}" ${a}>${t}</text>`;
-    const reng = (x, w, y, n, d = 21) => Array.from({ length: n }, (_, i) => `<path d="M${x} ${y + i * d}h${w}" stroke="#a9c3dc" stroke-width="1.400"/>`).join('');
-    const mano = L('M-34 150Q-44 70 -26 34 -16 10 2 -16 14 -34 26 -26 36 -18 26 0L10 34Q34 14 44 30 62 34 60 52 72 60 64 76 68 92 56 98 52 124 60 150z', PEL.a[0], 3) + S('M-34 150Q-44 70 -26 34 -16 60 -12 150z', PEL.a[1], .8) + R('M44 32q-14 8 -22 22M60 54q-16 4 -26 14M64 78q-14 0 -24 8M14 -20q8 0 10 7', PEL.a[1], 2.6) + L('M-46 128q56 -16 112 0v60H-46z', '#fdf8ee', 3) + R('M-44 142q54 -14 108 0', '#b9b4d0', 4);
-    return svgV(halo('foc', '#ffdf9a', .75) + `<linearGradient id="pag" x2="1"><stop stop-color="#e9d6ab"/><stop offset=".5" stop-color="#fff4d6"/><stop offset="1" stop-color="#f3e2ba"/></linearGradient>`,
-      `<g class="c1"><path d="M-60 -60h520v620H-60z" fill="#8a4f2c"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M-60 ${i * 104 - 40}h520" stroke="#4a2414" stroke-width="4"/>${R(`M${-40 + i * 30} ${i * 104 - 4}q120 -14 230 4t240 -6M-50 ${i * 104 + 34}q160 12 300 -4t200 6`, '#6d3a1e', 2.4)}`).join('')}${LUZ(200, 190, 330, 'foc')}
-      ${G(346, 56, 1, `<ellipse cx="4" cy="8" rx="56" ry="54" fill="#1a1022" opacity=".35"/><circle r="52" fill="#4b4358" stroke="${INK}" stroke-width="3"/><circle r="40" fill="#5fae2a" stroke="${INK}" stroke-width="2.600"/>${R('M-24 -12q14 -16 34 -12', '#c4f07a', 4)}${esparce(12, 3, 30, 30, (x, y) => `<circle cx="${x - 32}" cy="${y - 32}" r="2.600" fill="#e9f7b0"/>`)}${R('M20 20L70 66', INK, 13)}${R('M20 20L70 66', '#d9a05a', 7)}`)}
-      ${G(40, 40, 1, FI('M-30 10Q-20 -30 20 -26 34 -10 6 6 -14 24 -30 10z', '#e2342f') + TR('M18 -26q10 -8 18 -4', '#35a83f', 4))}</g>
-      <g class="c2">${G(200, 258, 1, `<path d="M-176 -132h360v284h-360z" fill="#1a1022" opacity=".4"/>` + L('M-184 -142h368v286h-368z', '#8d1322', 3.4) + L('M0 -132Q-60 -150 -174 -134V134Q-60 118 0 136z', 'url(#pag)', 2.6) + L('M0 -132Q60 -150 174 -134V134Q60 118 0 136z', 'url(#pag)', 2.6) + S('M0 -132Q-20 -140 -34 -141V124Q-14 128 0 136zM0 -132Q14 -138 24 -140V124Q12 128 0 136z', '#9c7a44', .4) +
-        reng(-160, 136, -84, 10) + tx(-158, -96, 31, 'Salsa verde', '#b3202c') + ['8 tomates verdes', '2 chiles serranos', '1 diente de ajo', 'cilantro, un puño', 'sal al gusto'].map((t, i) => tx(-156, -68 + i * 21, 20, t)).join('') +
-        G(-104, 86, 1, `<circle r="21" fill="#8fd42c" stroke="${INK}" stroke-width="2.400"/>` + FI('M-14 -14Q-4 -30 0 -20 6 -30 14 -13 0 -4 -14 -14z', '#c9e58a', 2.2) + R('M-10 6q8 8 20 2', '#5a9a14', 2.4)) + G(-52, 92, .8, FI('M-22 -14Q0 -20 18 4 24 20 20 30 0 26 -14 8 -24 -6 -22 -14z', '#35a83f') + TR('M-20 -14q-6 -6 -4 -14', '#6d8a2a', 3)) + `<circle cx="-44" cy="28" r="22" fill="none" stroke="#a86a2c" stroke-width="4" opacity=".28"/><circle cx="-140" cy="110" r="7" fill="#7cb82a" opacity=".45"/><circle cx="-128" cy="120" r="3.500" fill="#7cb82a" opacity=".45"/>` + reng(18, 142, -100, 11), -3)}
-      ${G(292, 236, 1, `<g class="nota4"><path d="M-68 -72h146v152H-68z" fill="#1a1022" opacity=".28"/>` + L('M-74 -80H72V56L52 76H-74z', '#ffe98a', 2.6) + L('M72 56H52V76z', '#d9b93c', 2) + S('M-26 -92h50v24h-50z', '#fff', .72) + ['Prueba la salsa', 'antes de', 'ofrecerla.', 'Y come tú', 'también.'].map((t, i) => tx(-63, -44 + i * 25, 23.5, t, '#1f2a6e')).join('') + '</g>', 4)}</g>
-      <g class="c3">${G(74, 432, 1.05, mano, 14)}${G(352, 442, -1.05, '') + `<g transform="translate(340 440) rotate(-16) scale(-1.05 1.05)">${mano}</g>`}${polvo('#fff0c0', 10)}</g>`);
-  }
-
-  // ---------- 5. La reapertura ----------
-  function reapertura() {
-    const pierna = (c, o) => L('M-34 180L-40 320h32L0 220 10 320h32L36 180z', c) + S('M-34 180L-40 320h12L-18 184z', o) + L('M-46 316h38v16h-46q0 -12 8 -16zM10 316h38q8 4 8 16H10z', '#fff6e0');
-    const vecina = pierna('#3a5a9c', '#22386a') + brazo([-52, 92], [-72, 142], [-30, 160], '#e6408f', '#9c1f5c', 'c', 23) + cuello('c') + L('M-20 62Q-58 68 -64 102L-50 200H50L62 102Q58 68 20 62 0 88 -20 62z', '#e6408f') + S('M-64 102L-50 200H-30Q-44 130 -40 78 -58 84 -64 102z', '#9c1f5c', .8) + cabeza('vecina', { ojos: 'feliz', boca: 'abierta', piel: 'c' });
-    const amigo = pierna('#5a4a3a', '#33281e') + cuello('b') + L('M-20 62Q-60 66 -66 104L-54 200H54L66 104Q60 66 20 62 0 84 -20 62z', '#2f6fe0') + S('M-66 104L-54 200H-34Q-46 130 -42 78 -60 84 -66 104z', '#1a4299', .8) + `<text x="4" y="140" text-anchor="middle" font-family="Lilita,Impact" font-size="34" fill="#ffd91a">7</text>` + cabeza('amigo', { boca: 'abierta', piel: 'b' });
-    return svgV(grad('dia', [0, '#4aa8e0'], [.55, '#a6dcf2'], [1, '#ffe9bf']) + halo('foc', '#fff3c0', .9),
-      `<g class="c1"><path d="M-60 -60h520v620H-60z" fill="url(#dia)"/>${LUZ(330, 40, 130, 'foc')}<g fill="#fff" opacity=".9"><path d="M30 60q8 -20 28 -14 10 -16 30 -6 22 -4 20 16 10 10 -6 14H34q-16 -2 -4 -10z"/><path d="M250 96q6 -14 20 -10 10 -12 24 -2 16 0 14 12 6 8 -6 10h-48q-12 -2 -4 -10z" opacity=".8"/></g>
-      ${L('M-60 130H70V400H-60z', '#e08a5a')}${L('M70 160H190V400H70z', '#7b5fb5')}${L('M190 120H310V400H190z', '#f0b44a')}${L('M310 150H460V400H310z', '#1f9e98')}${[[-10, 160], [30, 160], [90, 190], [140, 190], [212, 150], [262, 150], [330, 180], [376, 180]].map(([x, y]) => L(`M${x} ${y}h26v40h-26z`, '#fff1c4', 2.2) + S(`M${x} ${y}h26v12h-26z`, '#3a2f6e', .35) + R(`M${x - 4} ${y + 42}h34`, INK, 4)).join('')}${RAMO([[60, 150, 16], [84, 164, 13], [44, 168, 12], [72, 184, 10]])}
-      <path d="M-60 396h520v170H-60z" fill="#c9a98a" stroke="${INK}" stroke-width="2.600"/>${R('M-60 420h520M40 396l-30 100M170 396l-6 100M290 396l20 100M390 396l50 100', '#a3805f', 2.4)}</g>
-      <g class="c2"><g class="llegaI">${G(66, 226, .78, `<g transform="translate(20 -92) rotate(-8)">${banco(0, 0, '#e2342f', '#96151f', 1.25)}${banco(0, -20, '#ffd91a', '#b8900a', 1.25)}${banco(0, -40, '#2f6fe0', '#1c479c', 1.25)}</g>` + brazo([-54, 94], [-82, 40], [-28, -56], '#2f6fe0', '#1a4299', 'b', 23) + amigo + brazo([54, 94], [84, 40], [54, -44], '#2f6fe0', '#1a4299', 'b', 23) + puno(54, -52, 'b', -80) + puno(-28, -64, 'b', -80))}</g>
-      <g class="llegaD"><g transform="translate(334 236) scale(-.82 .82)">${vecina}${L('M-30 120l108 -14 14 116 -108 14z', '#e9edf5', 3)}${S('M-30 120l108 -14 2 16 -108 14z', '#d8232f')}${R('M-6 238l6 72M84 226l12 72', INK, 8)}${R('M-6 238l6 72M84 226l12 72', '#aab3c4', 4)}${brazo([52, 92], [74, 128], [66, 170], '#e6408f', '#9c1f5c', 'c', 23)}${puno(66, 176, 'c', 70)}</g></g></g>
-      <g class="c3">${G(196, 226, 1.02, nico({ ojos: 'abajo', boca: 'sonrie' }, brazo([-56, 94], [-80, 144], [-36, 168], '#fdf8ee', '#b9b4d0')))}
-      ${L('M70 412h256v24H70z', '#cfd6e0', 3)}${S('M70 412h256v7H70z', '#fff', .8)}${L('M82 436h232v130H82z', '#17a398', 3)}${S('M82 436h232v12H82z', '#1a1022', .3)}${PICO_FLOR(198, 492)}
-      ${comal(198, 404, 98, R('M150 402q14 -10 30 -8M214 398q18 -4 34 4', '#a9a4bd', 3))}
-      <g class="talla">${G(196, 226, 1.02, L('M34 160q18 -14 40 -4 12 12 -4 20 -24 8 -38 0 -8 -8 2 -16z', '#ffd91a') + R('M40 164q12 -6 26 0', '#fff6c0', 3) + `<g fill="#fff" stroke="${INK}" stroke-width="1.600"><circle cx="22" cy="172" r="7"/><circle cx="84" cy="170" r="6"/><circle cx="76" cy="182" r="4.500"/><circle cx="32" cy="182" r="5"/></g>` + brazo([56, 94], [88, 136], [58, 158], '#fdf8ee', '#b9b4d0') + puno(56, 160, 'a', 170))}</g>
-      <g class="brilla">${[[126, 384], [262, 380], [198, 372]].map(([x, y]) => `<path d="M${x} ${y - 11}l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff" stroke="${INK}" stroke-width="1.600"/>`).join('')}</g></g>`);
-  }
-  const PICO_FLOR = (x, y) => `<g transform="translate(${x} ${y})" stroke="${INK}" stroke-width="2.200">${[-66, -33, 0, 33, 66].map((r, i) => `<path transform="rotate(${r})" d="M0 0Q-13 -26 0 -44 13 -26 0 0z" fill="${['#ffd91a', '#e6408f', '#ffd91a', '#e6408f', '#ffd91a'][i]}"/>`).join('')}<circle r="8" fill="#fff6e0"/></g>`;
-
-  // ---------- 6. El primer cliente ----------
-  function cliente() {
-    const don = cuello('c') + L('M-20 62Q-64 66 -72 106L-66 230H66L72 106Q64 66 20 62 0 84 -20 62z', '#f7f3ea') + S('M-72 106L-66 230H-40Q-52 140 -48 78 -66 84 -72 106z', '#a9a3c4', .8) + L('M-20 62L0 96 20 62 28 68 4 112 -6 112 -28 68z', '#fff', 2.2) + R('M0 112V226', '#b9b4d0', 2.6) + L('M-60 140L-64 230H-40L-36 140z', PEL.c[0], 2.6) + L('M60 140L64 230H40L36 140z', PEL.c[0], 2.6) + S('M-60 140L-64 230H-54L-50 140z', PEL.c[1]) + L('M-70 104Q-46 84 -32 146L-66 152z', '#f7f3ea') + L('M70 104Q46 84 32 146L66 152z', '#f7f3ea') + R('M-62 138l26 -4M62 138l-26 -4', '#b9b4d0', 2.4) + cabeza('don', { boca: 0, piel: 'c', ceja: 3 });
-    return svgV(grad('no', [0, '#0d1046'], [.6, '#2b2f8e'], [1, '#6a4aa8']) + halo('foc', '#ffdc7a', .95) + halo('cal', '#ffb04a', .55),
-      `<g class="c1"><path d="M-60 -60h520v620H-60z" fill="url(#no)"/>${ESTRELLAS(150, 26)}${CUPULA(330, 150)}${L('M-60 130H60V420H-60z', '#4a3a86')}${L('M60 170H150V420H60z', '#7a3a72')}${L('M280 210H470V420H280z', '#2a4a86')}${[[-10, 160, 1], [28, 160, 0], [80, 196, 1], [114, 196, 1], [380, 236, 1], [420, 236, 0]].map(([x, y, o]) => L(`M${x} ${y}h22v34h-22z`, o ? '#ffcf5a' : '#241c50', 2.2)).join('')}<path d="M-60 412h520v160H-60z" fill="#3d3170" stroke="${INK}" stroke-width="2.600"/></g>
-      <g class="c2"><g class="prende">${LUZ(150, 210, 260, 'cal')}</g>${R('M-24 420V60M304 420V60', INK, 13)}${R('M-24 420V60M304 420V60', '#8a5a34', 7)}${toldo(-50, 30, 372, 44, 11)}
-      ${G(138, 216, 1.14, nico({ ojos: 'abierto', boca: 'abierta', ceja: -3 }, brazo([-56, 94], [-88, 128], [-58, 160], '#fdf8ee', '#b9b4d0') + puno(-56, 164)))}
-      ${G(138, 216, 1.14, `<g class="saluda">${brazo([56, 94], [92, 104], [88, 46], '#fdf8ee', '#b9b4d0')}${R('M88 34V-26', INK, 8)}${R('M88 34V-26', '#3a3350', 4)}${L('M72 -26h32l5 -40H67z', '#d5dbe6')}${R('M80 -34l2 -24M90 -34v-24', '#8f98a8', 2.4)}${puno(88, 38, 'a', -10)}</g>`)}${serie(-22, 302, 82, 7, 'foc', 20)}</g>
-      <g class="c3">${L('M-60 402h400v28H-60z', '#cfd6e0', 3)}${S('M-60 402h400v8H-60z', '#fff', .8)}${L('M-60 430h400v140H-60z', '#c22a2a', 3)}${S('M-60 430h400v14H-60z', '#1a1022', .3)}${PICO_FLOR(60, 500)}${PICO_FLOR(200, 500)}
-      ${comal(112, 396, 94, torti(66, 392, 23) + torti(114, 386, 23) + carnita(162, 396, 10))}${humo(112, 372, '#fff', 1.1)}
-      <g class="llegaD"><g transform="translate(330 268) scale(-1.16 1.16)">${don}</g></g></g><path class="noche" d="M-60 -60h520v620H-60z" fill="#070a34"/>`);
-  }
-  const svgV = (d, c) => `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${d}</defs>${c}</svg>`;
-  // Retrato de doña Lucha para el tutorial
-  const retrato = () => svg(`<circle cx="50" cy="50" r="50" fill="#f6b93c"/>${G(52, 58, .74, L('M-22 62Q-64 68 -70 106H70Q64 68 22 62z', '#e6408f') + cuello('b') + cabeza('lucha', { ojos: 'feliz', boca: 'sonrie', piel: 'b' }))}`, '0 0 100 100');
-  return { cuadros: [barrio, recuerdo, cerrado, cuaderno, reapertura, cliente], retrato };
+  const cuadro = k => { const [a, p, q, x] = V[k]; return `<div class="cam" style="--a:${a};--p:${p};--q:${q}"><img src="${ARTE['h' + k]}" alt="">${x}${ARTE[`h${k}f`] ? `<img class="cerca" src="${ARTE[`h${k}f`]}" alt="">` : ''}</div>`; };
+  const retrato = (k = 'lucha') => `<img class="ret" src="${ARTE[k]}" alt="">`;
+  const banda = (k, y = 40) => `<div class="banda" style="--y:${y}%"><img src="${ARTE[k]}" alt=""></div>`;
+  return { cuadro, retrato, banda };
 })();
+
+// ---------- El plato que sale: tacos vistos de lado, con lo que pidió cada cliente ----------
+const TACO_LADO = (rell, tops) => `<path d="M5 45Q4 8 36 7 62 9 61 40L40 50 14 54z" fill="#f2b448" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M10 40Q12 13 36 12 55 14 57 35" fill="none" stroke="#ffe08a" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(1 5)">${rell.map(r => (RELLENO[r] || QUESO)(18, 9, 30)).join('')}</g><g transform="translate(1 -1)">${tops.filter(t => t !== 'limon').map(t => ENCIMA[t](15, 6, 28)).join('')}</g><path d="M5 45Q9 57 18 55 26 53 34 46 46 38 61 40 60 49 44 53 26 62 13 59 4 56 5 45z" fill="#ffcf6b" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 55l7-4M41 48l7-2" stroke="#b9692a" stroke-width="1.8" stroke-linecap="round"/>`;
+function platoServido(lineas) {
+  const it = lineas.flatMap(l => Array(l.n).fill(l)), igual = it.length === 2 && it.every(l => l.plato === 'suadero' && l.tops.includes('cebolla') && l.tops.includes('cilantro') && !l.tops.includes('roja'));
+  if (igual) return `<img src="${ARTE.plato}" alt="">`;
+  const v = it.slice(0, 3), w = v.length > 2 ? 40 : 52, x0 = 80 - (v.length - 1) * w / 2;
+  return svg(`<ellipse cx="80" cy="54" rx="76" ry="24" fill="#120d1c" stroke="${INK}" stroke-width="3"/><ellipse cx="80" cy="48" rx="76" ry="23" fill="#6d6880" stroke="${INK}" stroke-width="3"/><ellipse cx="80" cy="48" rx="68" ry="18" fill="#2b2638"/>` + v.map((l, i) => { const m = MENU[l.plato]; return `<g transform="translate(${x0 + i * w - 32} ${i % 2 ? 2 : -2})">${m.base === 'taco' ? TACO_LADO(m.rell, l.tops) : dibujaPlato(l.plato, l.tops).replace('<svg', '<svg width="64" height="64"')}</g>`; }).join(''), '0 -6 160 88');
+}

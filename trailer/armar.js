@@ -1,7 +1,7 @@
 // Compone el video. Uso: node trailer/armar.js carpeta_tomas portada.png salida.mp4   (para revisar cuadros: ... x --muestra t1,t2)
 const { foto, BANDERAS } = require('./foto.js');
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), os = require('os');
-const [T, PORT, OUT, modo, ts] = process.argv.slice(2), FPS = 30, DUR = 44.85, N = Math.round(FPS * DUR), dir = path.resolve(T, 'final'), W = Math.min(4, os.cpus().length);
+const [T, PORT, OUT, modo, ts] = process.argv.slice(2), FPS = 30, DUR = 48.05, N = Math.round(FPS * DUR), dir = path.resolve(T, 'final'), W = Math.min(4, os.cpus().length);
 fs.mkdirSync(dir, { recursive: true });
 const FR = Object.fromEntries(fs.readdirSync(T).filter(d => fs.statSync(path.join(T, d)).isDirectory() && d !== 'final').map(d => [d, fs.readdirSync(path.join(T, d)).length]));
 (async () => {
